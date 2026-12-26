@@ -98,7 +98,7 @@ ipcMain.handle('clip:write', (_, t) => clipboard.writeText(String(t))); ipcMain.
 /* ───────── 업데이트 (공개 저장소에서. 서명이 맞을 때만) ───────── */
 const testing = /^http:\/\/127\.0\.0\.1:\d+$/.test(process.env.PAHOLAB_TEST_UPDATE || '') ? process.env.PAHOLAB_TEST_UPDATE : ''; // 시험할 때 이 컴퓨터 안의 가짜 저장소만 허용
 const up = require('./update.js')({ root: ROOT, fetch: (u, o) => net.fetch(u, o), source: readJson(path.join(__dirname, 'source.json'), {}), electron: process.versions.electron, base: testing });
-ipcMain.handle('update:check', () => up.check()); ipcMain.handle('update:apply', async () => { hush = Infinity; let r; try { r = await up.apply(); } finally { hush = Date.now() + 3000; } try { fs.appendFileSync(path.join(DATA, 'logs', 'setup.log'), `[${new Date().toISOString()}] 업데이트 ${r.version}: 파일 ${r.changed}개를 바꿈\n`); } catch {} if (r.restart) setTimeout(() => { app.relaunch(); app.quit(); }, 1200); return r; });
+ipcMain.handle('update:check', () => up.check()); ipcMain.handle('update:apply', async () => { hush = Infinity; let r; try { r = await up.apply(); } finally { hush = Date.now() + 3000; } try { fs.appendFileSync(path.join(DATA, 'logs', 'setup.log'), `[${new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 19)}] 업데이트 ${r.version}: 파일 ${r.changed}개를 바꿈\n`); } catch {} if (r.restart) setTimeout(() => { app.relaunch(); app.quit(); }, 1200); return r; });
 
 app.whenReady().then(() => { session.defaultSession.setSpellCheckerEnabled(false); protocol.handle('lab', serve); createWindow(); app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); }); });
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } }); app.on('window-all-closed', () => app.quit());

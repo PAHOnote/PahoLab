@@ -18,7 +18,7 @@ function unzip(b, max = 2e8) {
 
 /** root: PahoLab 폴더, source: {repo:'주인/저장소', key:'공개 열쇠'}, base: 시험할 때만 쓰는 가짜 저장소 주소 */
 module.exports = function updater({ root, fetch, source = {}, electron, base = '' }) {
-  const URLS = base ? { info: `${base}/raw/update.json`, zip: r => `${base}/zip/${r}`, setup: `${base}/zip/main` } : { info: `https://raw.githubusercontent.com/${source.repo}/main/update.json`, zip: r => `https://codeload.github.com/${source.repo}/zip/${r}`, setup: `https://github.com/${source.repo}/archive/refs/heads/main.zip` };
+  const URLS = base ? { refs: `${base}/refs`, info: r => `${base}/raw/${r}/update.json`, zip: r => `${base}/zip/${r}`, setup: `${base}/zip/main` } : { refs: `https://github.com/${source.repo}.git/info/refs?service=git-upload-pack`, info: r => `https://raw.githubusercontent.com/${source.repo}/${r}/update.json`, zip: r => `https://codeload.github.com/${source.repo}/zip/${r}`, setup: `https://github.com/${source.repo}/archive/refs/heads/main.zip` };
   const at = p => path.join(root, ...p.split('/')), read = p => { try { return fs.readFileSync(at(p)); } catch { return null; } }, json = (p, d) => { try { return JSON.parse(read(p)); } catch { return d; } }, version = () => json('app/package.json', {})?.version || '0.0.0'; let found = null, busy = false;
   async function get(url, max, ms) {
     const c = new AbortController(), t = setTimeout(() => c.abort(), ms); try { const r = await fetch(url, { signal: c.signal, cache: 'no-store' }); if (!r.ok) throw Object.assign(new Error(r.status === 404 ? '새 버전 소식을 찾지 못했어요.' : `깃허브가 답하지 않았어요. (${r.status})`), { mine: 1 }); const b = Buffer.from(await r.arrayBuffer()); if (b.length > max) throw Object.assign(new Error('받은 파일이 너무 커요.'), { mine: 1 }); return b; }
@@ -26,7 +26,9 @@ module.exports = function updater({ root, fetch, source = {}, electron, base = '
   }
   /** 새 버전이 있는지. next 가 null 이면 지금이 가장 새로운 버전 */
   async function check() {
-    const cur = version(); if (!source.repo || !source.key) return { off: true, cur }; let box; try { box = JSON.parse((await get(`${URLS.info}?t=${Date.now()}`, 5e6, 15000)).toString('utf8')); } catch (e) { throw e instanceof SyntaxError ? new Error('새 버전 소식을 읽지 못했어요.') : e; }
+    const cur = version(); if (!source.repo || !source.key) return { off: true, cur }; // 가지 이름(main)으로 물으면 깃허브가 5분쯤 묵은 답을 줍니다. 그래서 지금 커밋이 무엇인지 먼저 묻고 그 커밋의 소식을 받습니다
+    let ref = 'main', b, box; try { ref = /([0-9a-f]{40}) refs\/heads\/main\b/.exec((await get(URLS.refs, 5e6, 10000)).toString('latin1'))?.[1] || ref; } catch {}
+    try { b = await get(URLS.info(ref), 5e6, 15000); } catch (e) { if (ref === 'main') throw e; b = await get(URLS.info('main'), 5e6, 15000); } try { box = JSON.parse(b.toString('utf8')); } catch { throw new Error('새 버전 소식을 읽지 못했어요.'); }
     const key = crypto.createPublicKey({ key: Buffer.from(source.key, 'base64'), format: 'der', type: 'spki' }); if (typeof box.data !== 'string' || !crypto.verify(null, Buffer.from(box.data, 'utf8'), key, Buffer.from(String(box.sig), 'base64'))) throw new Error('서명이 맞지 않는 업데이트라서 받지 않았어요. 프로그램을 보내 준 사람에게 알려 주세요.');
     const d = JSON.parse(box.data); if (!/^\d+\.\d+\.\d+$/.test(d.version) || !/^[0-9a-f]{40}$/.test(d.ref) || !d.files || !Object.keys(d.files).length) throw new Error('새 버전 소식을 읽지 못했어요.'); found = newer(d.version, cur) ? d : null;
     return { cur, next: found && { version: d.version, date: d.date, log: (d.log || []).filter(x => newer(x.version, cur)), install: d.electron !== electron ? URLS.setup : '' } };
