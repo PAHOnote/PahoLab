@@ -19,13 +19,20 @@ export const SUBJECTS = [
       { id: 's2', name: '통합과학2', units: [{ id: 's2-chg', name: '변화와 다양성' }, { id: 's2-env', name: '환경과 에너지' }, { id: 's2-fut', name: '과학과 미래 사회' }] },
     ],
   },
+  {
+    id: 'soc', name: '통합사회', ink: 'ochre', space: 'exam', courses: [
+      { id: 'h1', name: '통합사회1', units: [{ id: 'h1-view', name: '통합적 관점' }, { id: 'h1-happy', name: '인간, 사회, 환경과 행복' }, { id: 'h1-nat', name: '자연환경과 인간' }, { id: 'h1-cul', name: '문화와 다양성' }, { id: 'h1-spa', name: '생활공간과 사회' }] },
+      { id: 'h2', name: '통합사회2', units: [{ id: 'h2-right', name: '인권 보장과 헌법' }, { id: 'h2-just', name: '사회정의와 불평등' }, { id: 'h2-mkt', name: '시장경제와 지속가능발전' }, { id: 'h2-peace', name: '세계화와 평화' }, { id: 'h2-fut', name: '미래와 지속가능한 삶' }] },
+    ],
+  },
   // 흥미 공부: 물리학과에서 배우는 순서를 따랐습니다
   {
     id: 'umath', name: '대학 수학', ink: 'ochre', space: 'fun', courses: [
       { id: 'la', name: '선형대수', units: [{ id: 'la-map', name: '행렬과 선형변환' }, { id: 'la-sys', name: '연립방정식과 계수' }, { id: 'la-det', name: '행렬식과 역행렬' }, { id: 'la-vec', name: '벡터공간과 직교' }, { id: 'la-eig', name: '고윳값과 대각화' }] },
       { id: 'uc', name: '미적분학', units: [{ id: 'uc-diff', name: '초월함수의 미분' }, { id: 'uc-int', name: '적분 기법과 이상적분' }, { id: 'uc-ser', name: '급수와 테일러 전개' }, { id: 'uc-mul', name: '다변수 미적분' }, { id: 'uc-vec', name: '벡터 해석' }] },
-      { id: 'de', name: '미분방정식', units: [{ id: 'de-1', name: '1계 미분방정식' }, { id: 'de-2', name: '2계 상수계수 방정식' }] },
+      { id: 'de', name: '미분방정식', units: [{ id: 'de-1', name: '1계 미분방정식' }, { id: 'de-2', name: '2계 상수계수 방정식' }, { id: 'de-pde', name: '편미분방정식' }] },
       { id: 'mm', name: '수리물리', units: [{ id: 'mm-cpx', name: '복소수와 오일러 공식' }, { id: 'mm-four', name: '푸리에 급수' }] },
+      { id: 'mx', name: '더 넓은 수학', units: [{ id: 'mx-chaos', name: '카오스와 프랙탈' }, { id: 'mx-group', name: '군론과 대칭' }] },
     ],
   },
   {
@@ -35,13 +42,22 @@ export const SUBJECTS = [
       { id: 'cm', name: '고전역학', units: [{ id: 'cm-osc', name: '감쇠 진동과 공명' }, { id: 'cm-lag', name: '라그랑주 역학' }] },
     ],
   },
+  {
+    id: 'uelec', name: '전기와 반도체', ink: 'green', space: 'fun', courses: [
+      { id: 'ec', name: '회로 이론', units: [{ id: 'ec-dc', name: '직류 회로' }, { id: 'ec-rc', name: '과도 응답' }, { id: 'ec-ac', name: '교류와 임피던스' }, { id: 'ec-fil', name: '필터와 주파수 응답' }] },
+      { id: 'sd', name: '반도체 물리', units: [{ id: 'sd-band', name: '에너지띠와 캐리어' }, { id: 'sd-tran', name: '드리프트와 확산' }, { id: 'sd-pn', name: 'PN 접합' }, { id: 'sd-mos', name: 'MOSFET' }] },
+      { id: 'el', name: '전자 회로', units: [{ id: 'el-dio', name: '다이오드 회로' }, { id: 'el-amp', name: '트랜지스터 증폭기' }, { id: 'el-op', name: '연산 증폭기' }] },
+      { id: 'dg', name: '디지털과 컴퓨터', units: [{ id: 'dg-log', name: '논리 회로' }, { id: 'dg-seq', name: '순차 회로' }, { id: 'dg-cpu', name: '컴퓨터 구조' }] },
+      { id: 'ic', name: '반도체 만들기', units: [{ id: 'ic-cmos', name: 'CMOS 회로' }, { id: 'ic-fab', name: '공정과 수율' }] },
+    ],
+  },
 ];
 /** 두 공간: 수능과 흥미 공부. 문제·복습·통계·기록이 서로 섞이지 않습니다 */
 export const SPACES = { exam: '수능', fun: '흥미 공부' };
 export const inSpace = sp => SUBJECTS.filter(s => (s.space || 'exam') === sp);
 export const spaceOf = subject => SUBJECTS.find(s => s.id === subject)?.space || 'exam';
 /** 난도 → 배점 */
-export const POINTS = { math: { 1: 2, 2: 3, 3: 4 }, sci: { 1: 1.5, 2: 2, 3: 2.5 } };
+export const POINTS = { math: { 1: 2, 2: 3, 3: 4 }, sci: { 1: 1.5, 2: 2, 3: 2.5 }, soc: { 1: 1.5, 2: 2, 3: 2.5 } };
 export const LEVEL_NAME = { 1: '기본', 2: '표준', 3: '심화' };
 
 /** 시험지 구성. 2028 수능 예시문항(평가원, 2025)의 배점과 단원 비율을 따랐습니다. [단원 묶음, 난도, 형식] */
@@ -62,6 +78,14 @@ export const BLUEPRINT = {
       ['s2-env', 1], ['s1-base', 1], ['s1-base', 1], ['s1-mat', 1], ['s2-chg', 1], ['s2-fut', 1], ['s2-chg', 1], ['s2-chg', 1],
       ['s2-fut', 2], ['s2-env', 2], ['s1-mat', 2], ['s2-chg', 2], ['s1-mat', 2], ['s1-mat', 2], ['s1-sys', 2], ['s2-env', 2], ['s2-chg', 2],
       ['s1-sys', 3], ['s1-mat', 3], ['s1-sys', 3], ['s1-mat', 3], ['s1-sys', 3], ['s1-sys', 3], ['s2-chg', 3], ['s2-env', 3],
+    ],
+  },
+  soc: {
+    name: '통합사회', minutes: 40, full: 50,
+    items: [
+      ['h1-view', 1], ['h1-nat', 1], ['h2-right', 1], ['h1-cul', 1], ['h2-just', 1], ['h1-spa', 1], ['h2-mkt', 1], ['h2-peace', 1],
+      ['h1-happy', 2], ['h1-nat', 2], ['h1-cul', 2], ['h2-right', 2], ['h1-spa', 2], ['h2-fut', 2], ['h1-nat', 2], ['h2-peace', 2], ['h1-cul', 2],
+      ['h1-nat', 3], ['h2-mkt', 3], ['h1-cul', 3], ['h2-just', 3], ['h2-right', 3], ['h1-spa', 3], ['h2-mkt', 3], ['h2-fut', 3],
     ],
   },
 };
@@ -124,7 +148,7 @@ export function makeProblem(gen, { seed, level, form } = {}) {
 }
 function finish(gen, p, r, form) {
   if (p.frac) { p.short = p.frac.n + p.frac.d; } // 확률처럼 분수가 답인 문제: 단답형은 'q/p일 때 p+q'로 묻습니다
-  const say = kind => { let t = p.stem || ''; if (p.frac && kind === 'short') return fixJosa(t + (t && !/\s$/.test(t) ? ' ' : '') + josa(p.ask, '은') + ' $\\frac{q}{p}$이다. $p+q$의 값을 구하시오.\n(단, $p$와 $q$는 서로소인 자연수이다.' + (p.tail ? ' ' + p.tail.replace(/^\(단, |\)$/g, '') : '') + ')'); if (p.ask) t += (t && !/\s$/.test(t) ? ' ' : '') + (kind === 'short' ? josa(p.ask, '을') + ' 구하시오.' : josa(p.ask, '은') + '?'); if (p.tail) t += '\n' + p.tail; return fixJosa(t); };
+  const say = kind => { let t = p.stem || ''; if (p.frac && kind === 'short') return fixJosa(t + (t && !/\s$/.test(t) ? ' ' : '') + josa(p.ask, '은') + ' $\\frac{q}{p}$이다. $p+q$의 값을 구하시오.\n(단, $p$와 $q$는 서로소인 자연수이다.' + (p.tail ? ' ' + p.tail.replace(/^\(단, |\)$/g, '') : '') + ')'); if (p.ask) t += (t && !/\s$/.test(t) ? ' ' : '') + (/몇 ?(배|%|년|개|번)$/.test(p.ask) ? p.ask + (kind === 'short' ? '인지 구하시오.' : '인가?') : kind === 'short' ? josa(p.ask, '을') + ' 구하시오.' : josa(p.ask, '은') + '?'); if (p.tail) t += '\n' + p.tail; return fixJosa(t); };
   const out = { stem: '', hints: (p.hints || []).map(fixJosa), solution: (p.solution || []).map(fixJosa), sim: p.sim || null, target: p.target || null };
   if (p.check) { let ok; try { ok = p.check(); } catch (e) { return '검산 중 오류: ' + e.message; } if (!ok) return '검산 불일치'; out.verified = true; }
   // 답이 0이나 1이라 생각할 것이 없는 문제는 버립니다 (확률이 1, 경우의 수가 1 …)
@@ -167,10 +191,10 @@ export class Registry {
     if (!g.id || !g.unit || !g.make) throw new Error(`생성기에 id, unit, make 가 필요합니다: ${g.id}`); const u = this.units.get(g.unit); if (!u) throw new Error(`없는 단원: ${g.unit}`);
     if (this.gens.has(g.id)) throw new Error(`생성기 id 중복: ${g.id}`); this.gens.set(g.id, { levels: [2], ...g, subject: u.subject, module: this.current });
   }
-  sim(s) { if (!s.id || !s.mount) throw new Error(`시뮬레이터에 id, mount 가 필요합니다: ${s.id}`); this.sims.set(s.id, { ...s, module: this.current }); }
+  sim(s) { if (!s.id || !s.mount) throw new Error(`시뮬레이터에 id, mount 가 필요합니다: ${s.id}`); if (this.sims.has(s.id)) throw new Error(`시뮬레이터 id 중복: ${s.id}`); this.sims.set(s.id, { ...s, module: this.current }); }
   page(p) { this.pages.set(p.id, { ...p, module: this.current }); }
   /** 단원의 개념 노트: {unit, body, sims: [[id, p, 이름]]} */
-  note(n) { if (!this.units.has(n.unit)) throw new Error(`없는 단원: ${n.unit}`); this.notes.set(n.unit, { ...n, module: this.current }); }
+  note(n) { if (!this.units.has(n.unit)) throw new Error(`없는 단원: ${n.unit}`); if (this.notes.has(n.unit)) throw new Error(`개념 노트 중복: ${n.unit}`); this.notes.set(n.unit, { ...n, module: this.current }); }
   /** 새 과목 추가: {id, name, ink, space: 'exam'|'fun', courses: [{id, name, units: [{id, name}]}]} */
   subject(s) { if (SUBJECTS.some(x => x.id === s.id)) throw new Error(`과목 id 중복: ${s.id}`); SUBJECTS.push({ space: 'fun', ink: 'violet', ...s }); for (const c of s.courses) for (const u of c.units) this.units.set(u.id, { ...u, subject: s.id, course: c.id, courseName: c.name, indirect: !!c.indirect }); }
   /** 새 단원 추가: {id, name, course, courseName, subject} */

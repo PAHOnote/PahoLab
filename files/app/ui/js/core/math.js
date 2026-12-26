@@ -159,9 +159,9 @@ export const T = {
 /* ───────── 조사 ───────── */
 const DIGIT_END = [1, 1, 0, 1, 0, 0, 1, 1, 1, 0]; // 영일이삼사오육칠팔구 받침
 const LETTER_END = { l: 1, m: 1, n: 1, r: 1 };
-/** josa('3','은') → '3은' … 받침 유무로 은/는, 이/가, 을/를, 과/와, 으로/로 를 고릅니다 */
+/** josa('3','은') → '3은' … 받침 유무로 은/는, 이/가, 을/를, 과/와, 으로/로 를 고릅니다. 한글 뒤의 괄호는 건너뜁니다: 차(폭)는 */
 export function josa(word, j) {
-  const raw = String(word), w = raw.replace(/[\s$})\]'"’”]+$/g, ''); const ch = w[w.length - 1] || ''; let has = 0, rieul = false;
+  const raw = String(word), w = raw.replace(/([가-힣])\s?\([^()]*\)$/, '$1').replace(/[\s$})\]'"’”]+$/g, ''); const ch = w[w.length - 1] || ''; let has = 0, rieul = false;
   if (/[가-힣]/.test(ch)) { const k = (ch.charCodeAt(0) - 0xac00) % 28; has = k ? 1 : 0; rieul = k === 8; }
   else if ('ⅠⅡⅢⅣⅤⅥ㉠㉡㉢㉣㉤'.includes(ch) && ch) { has = 'ⅠⅢⅥ㉠㉡㉢㉣㉤'.includes(ch) ? 1 : 0; rieul = 'Ⅰ㉣'.includes(ch); }
   else if (/\d/.test(ch)) { has = DIGIT_END[+ch]; rieul = '178'.includes(ch); }

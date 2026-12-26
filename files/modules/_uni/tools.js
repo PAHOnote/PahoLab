@@ -38,6 +38,8 @@ export default function tools(lab) {
   const { sig, num, txt, Q, q } = lab;
   /** 단위를 붙인 수식: u(3.2,'m/s') → 3.2\,\mathrm{m/s} */
   const u = (x, unit, n = 3) => `${typeof x === 'number' ? sig(x, n) : x}${unit ? `\\,\\mathrm{${unit}}` : ''}`;
+  /** 등호까지 붙이기: 딱 떨어지면 =, 반올림했으면 ≈ 를 씁니다. ap(3.2,'m/s') → =3.2\,\mathrm{m/s}, aq(1/3) → \approx 0.333 */
+  const ex = (x, n) => (typeof x === 'number' && Math.abs(+x.toPrecision(n) - x) <= 1e-9 * Math.abs(x) ? '=' : '\\approx '), ap = (x, unit, n = 3) => ex(x, n) + u(x, unit, n), aq = (x, n = 3) => ex(x, n) + sig(x, n);
   /** 정답 하나와 흔한 오답으로 '직접 쓰기'와 '객관식'을 함께 만듭니다. 값이 크기순으로 놓이고 정답 번호가 고르게 퍼집니다 */
   function val(r, v, wrong = [], o = {}) {
     const unit = o.u ? `\\,\\mathrm{${o.u}}` : '', n = o.n || 3, show = x => (typeof x === 'object' ? x.t : sig(x, n)) + unit, V = x => (typeof x === 'object' ? x.v : x), out = { num: { v, unit: o.u, tol: o.tol, digits: o.digits || n, text: (o.t ?? sig(v, n)) + unit } };
@@ -61,5 +63,5 @@ export default function tools(lab) {
     const b = lab.bogi(r, bank.filter(Boolean).map(([t, v, why, g]) => ({ t, v: !!v, why, g })), o); if (!b) return null; const T = new Map(bank.filter(Boolean).map(x => [x[0], x]));
     return { stem: stem + '\n옳은 것만을 &lt;보기&gt;에서 있는 대로 고른 것은?' + (o.tail ? '\n' + o.tail : ''), bogi: b.bogi, choices: b.choices, hints, solution: o.solution || [], check: () => b.bogi.every(x => { const f = T.get(x.t)?.[4]; return !f || !!f() === x.v; }), sim: o.sim };
   }
-  return { u, val, int, say, mat, vec, lin, bq, near, rel, K, sig, q, Q };
+  return { u, ap, aq, val, int, say, mat, vec, lin, bq, near, rel, K, sig, q, Q };
 }

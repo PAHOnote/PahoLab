@@ -1,1 +1,1 @@
-{ "name": "paholab", "productName": "PahoLab", "version": "1.2.1", "description": "공부 연구실", "main": "main.js", "private": true }
+{ "name": "paholab", "productName": "PahoLab", "version": "1.3.0", "description": "공부 연구실", "main": "main.js", "private": true }

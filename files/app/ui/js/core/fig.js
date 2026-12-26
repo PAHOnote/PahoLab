@@ -1,11 +1,11 @@
 // 문제 속 그림: SVG 문자열을 만듭니다. 색은 CSS 변수(currentColor)를 따라 밝은/어두운 화면과 인쇄에 모두 맞습니다.
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const f2 = x => (Math.round(x * 100) / 100).toString();
-/** 라벨: 라틴 글자는 기울임, 한글·숫자는 바로 세움. _1 은 아래첨자, ^2 는 위첨자 */
+/** 라벨: 라틴 글자는 기울임, 한글·숫자는 바로 세움. _1 과 _{out} 은 아래첨자, ^2 는 위첨자 */
 function label(s) {
-  return esc(s).replace(/([A-Za-z]+)|_(\w)|\^(\w)|([^A-Za-z_^]+)/g, (m, a, sub, sup, r) => {
-    if (a) return a === a.toUpperCase() && a.length === 1 && /[A-Z]/.test(a) ? `<tspan class="fr">${a}</tspan>` : /^(sin|cos|tan|log|NaOH|HCl|km|cm|mm|kg|mol|mL|nm|DNA|RNA|mRNA|N|J|W|V|m|s|g|Pa|ppm|CO|Hz|kJ|MW|eV)$/.test(a) ? `<tspan class="fr">${a}</tspan>` : `<tspan class="fi">${a}</tspan>`;
-    if (sub) return `<tspan class="fs" dy="3">${sub}</tspan><tspan dy="-3">&#8203;</tspan>`;
+  return esc(s).replace(/([A-Za-z]*Ω|[A-Za-z]+)|_(\w|\{[^}]*\})|\^(\w)|([^A-Za-z_^Ω]+)/g, (m, a, sub, sup, r) => {
+    if (a) return a === a.toUpperCase() && a.length === 1 && /[A-Z]/.test(a) ? `<tspan class="fr">${a}</tspan>` : /^(sin|cos|tan|log|NaOH|HCl|km|cm|mm|kg|mol|mL|nm|DNA|RNA|mRNA|N|J|W|V|m|s|g|Pa|ppm|CO|Hz|kJ|MW|eV|nF|pF|F|mF|mH|H|mA|A|mV|kV|mW|MHz|GHz|dB|LED|NMOS|PMOS|VDD|GND|CLK|MUX|EN|ROM|RAM|ALU|BL|WL|IC)$|Ω$/.test(a) ? `<tspan class="fr">${a}</tspan>` : `<tspan class="fi">${a}</tspan>`;
+    if (sub) return `<tspan class="fs" dy="3">${sub.replace(/[{}]/g, '')}</tspan><tspan dy="-3">&#8203;</tspan>`;
     if (sup) return `<tspan class="fs" dy="-5">${sup}</tspan><tspan dy="5">&#8203;</tspan>`;
     return r;
   });
@@ -22,7 +22,8 @@ export class Fig {
   circle(x, y, r, o) { return this.add(`<circle cx="${f2(x)}" cy="${f2(y)}" r="${f2(r)}"${this.st(o)}/>`); }
   ellipse(x, y, rx, ry, o) { return this.add(`<ellipse cx="${f2(x)}" cy="${f2(y)}" rx="${f2(rx)}" ry="${f2(ry)}"${this.st(o)}/>`); }
   dot(x, y, o = {}) { return this.add(`<circle cx="${f2(x)}" cy="${f2(y)}" r="${o.r || 3}" stroke="${o.color || 'currentColor'}" stroke-width="1.3" fill="${o.open ? 'var(--sheet,#fff)' : o.color || 'currentColor'}"/>`); }
-  text(x, y, s, o = {}) { return this.add(`<text x="${f2(x)}" y="${f2(y)}" text-anchor="${o.a || 'middle'}" font-size="${o.s || 13}"${o.b ? ' font-weight="700"' : ''}${o.rot ? ` transform="rotate(${o.rot} ${f2(x)} ${f2(y)})"` : ''} class="ft">${label(s)}</text>`); }
+  /** o: a(정렬) s(크기) b(굵게) rot i(모두 기울임: 단위와 이름이 같은 변수 s, m, g) */
+  text(x, y, s, o = {}) { return this.add(`<text x="${f2(x)}" y="${f2(y)}" text-anchor="${o.a || 'middle'}" font-size="${o.s || 13}"${o.b ? ' font-weight="700"' : ''}${o.rot ? ` transform="rotate(${o.rot} ${f2(x)} ${f2(y)})"` : ''} class="ft">${o.i ? `<tspan class="fi">${esc(s)}</tspan>` : label(s)}</text>`); }
   arrow(x1, y1, x2, y2, o = {}) { const a = Math.atan2(y2 - y1, x2 - x1), k = o.head || 7; this.line(x1, y1, x2 - Math.cos(a) * k * 0.6, y2 - Math.sin(a) * k * 0.6, o); return this.add(`<path d="M${f2(x2)} ${f2(y2)}L${f2(x2 - k * Math.cos(a - 0.4))} ${f2(y2 - k * Math.sin(a - 0.4))}L${f2(x2 - k * Math.cos(a + 0.4))} ${f2(y2 - k * Math.sin(a + 0.4))}Z" fill="${o.color || 'currentColor'}"/>`); }
   arc(cx, cy, r, a0, a1, o) { const p = a => `${f2(cx + r * Math.cos(a))} ${f2(cy - r * Math.sin(a))}`; return this.path(`M${p(a0)}A${r} ${r} 0 ${Math.abs(a1 - a0) > Math.PI ? 1 : 0} ${a1 > a0 ? 0 : 1} ${p(a1)}`, o); }
   svg() { return `<svg class="fig" viewBox="0 0 ${this.w} ${this.h}" width="${this.w}" height="${this.h}" role="img">${this.o.join('')}</svg>`; }
