@@ -36,13 +36,13 @@ export const K = { g: 9.8, c: 3.0e8, G: 6.67e-11, h: 6.63e-34, hbar: 1.055e-34, 
 const nice = x => { const p = 10 ** Math.floor(Math.log10(x)); return Math.max(1, Math.round([1, 2, 5, 10].find(k => k * p >= x) * p)); };
 export default function tools(lab) {
   const { sig, num, txt, Q, q } = lab;
-  /** 단위를 붙인 수식: u(3.2,'m/s') → 3.2\,\mathrm{m/s} */
-  const u = (x, unit, n = 3) => `${typeof x === 'number' ? sig(x, n) : x}${unit ? `\\,\\mathrm{${unit}}` : ''}`;
+  /** 단위를 붙인 수식: u(3.2,'m/s') → 3.2\,\mathrm{m/s}. 퍼센트와 도는 숫자에 바로 붙입니다 */
+  const un = unit => !unit ? '' : unit === '\\%' ? unit : unit === '^\\circ' ? '{}^\\circ' : `\\,\\mathrm{${unit}}`, u = (x, unit, n = 3) => (typeof x === 'number' ? sig(x, n) : x) + un(unit);
   /** 등호까지 붙이기: 딱 떨어지면 =, 반올림했으면 ≈ 를 씁니다. ap(3.2,'m/s') → =3.2\,\mathrm{m/s}, aq(1/3) → \approx 0.333 */
   const ex = (x, n) => (typeof x === 'number' && Math.abs(+x.toPrecision(n) - x) <= 1e-9 * Math.abs(x) ? '=' : '\\approx '), ap = (x, unit, n = 3) => ex(x, n) + u(x, unit, n), aq = (x, n = 3) => ex(x, n) + sig(x, n);
   /** 정답 하나와 흔한 오답으로 '직접 쓰기'와 '객관식'을 함께 만듭니다. 값이 크기순으로 놓이고 정답 번호가 고르게 퍼집니다 */
   function val(r, v, wrong = [], o = {}) {
-    const unit = o.u ? `\\,\\mathrm{${o.u}}` : '', n = o.n || 3, show = x => (typeof x === 'object' ? x.t : sig(x, n)) + unit, V = x => (typeof x === 'object' ? x.v : x), out = { num: { v, unit: o.u, tol: o.tol, digits: o.digits || n, text: (o.t ?? sig(v, n)) + unit } };
+    const unit = un(o.u), n = o.n || 3, show = x => (typeof x === 'object' ? x.t : sig(x, n)) + unit, V = x => (typeof x === 'object' ? x.v : x), out = { num: { v, unit: o.u, tol: o.tol, digits: o.digits || n, text: (o.t ?? sig(v, n)) + unit } };
     const L = [{ v, t: (o.t ?? sig(v, n)) + unit }], gap = o.gap ?? 0.04, ok = (a, t) => Number.isFinite(a) && (o.any || v === 0 || Math.sign(a) === Math.sign(v)) && !L.some(z => Math.abs(z.v - a) <= gap * Math.max(Math.abs(z.v), Math.abs(a)) || z.t === t); const side = [[], []], put = w => { const a = V(w), t = show(w); if (a !== v && ok(a, t) && ![...side[0], ...side[1]].some(z => z.t === t || Math.abs(z.v - a) <= gap * Math.max(Math.abs(z.v), Math.abs(a)))) side[+(a > v)].push({ v: a, t }); };
     r.shuffle(wrong).forEach(put); const given = [side[0].length, side[1].length]; if (!o.t && v !== 0) for (const k of r.shuffle([1 / 2, 2, 1 / 4, 4, 2 / 3, 3 / 2, 1 / 3, 3, 3 / 4, 4 / 3, 0.6, 1.7])) put(v * k); if (o.fill) o.fill.forEach(put);
     // 정답이 놓일 자리를 먼저 정합니다. 흔한 오답은 되도록 모두 살립니다
@@ -52,7 +52,7 @@ export default function tools(lab) {
   /** 정수·유리수 정답 */
   function int(r, v, wrong = [], o = {}) { const x = Q.of(v), a = Math.abs(x.v), c = num(r, x, wrong.filter(w => w instanceof Q || Number.isInteger(w)), a >= 40 && x.isInt && !o.step ? { ...o, step: nice(a / 11) } : o); // 흔한 오답과 가까우면 소수 자릿수를 더 요구합니다
     let digits = 3; if (!x.isInt) for (const w of wrong) { const g = Math.abs((w instanceof Q ? w.v : +w) - x.v); while (g > 1e-9 && digits < 6 && 0.6 * 10 ** (Math.floor(Math.log10(a || 1)) + 1 - digits) > g / 2) digits++; }
-    return { num: { v: x.v, text: x.t + (o.u ? `\\,\\mathrm{${o.u}}` : ''), unit: o.u, exact: true, digits }, ...(c ? { choices: o.u ? { ...c, list: c.list.map(s => s.replace(/\$$/, `\\,\\mathrm{${o.u}}$`)) } : c } : {}) }; }
+    return { num: { v: x.v, text: x.t + un(o.u), unit: o.u, exact: true, digits }, ...(c ? { choices: o.u ? { ...c, list: c.list.map(s => s.replace(/\$$/, () => un(o.u) + '$')) } : c } : {}) }; }
   /** 식이나 글이 답인 객관식 */
   const say = (r, right, wrong) => ({ choices: txt(r, right, wrong) });
   const mat = m => `\\begin{pmatrix}${m.map(r => r.map(x => (x instanceof Q ? x.t : typeof x === 'number' ? String(x) : x)).join(' & ')).join('\\\\')}\\end{pmatrix}`, vec = v => mat(v.map(x => [x]));

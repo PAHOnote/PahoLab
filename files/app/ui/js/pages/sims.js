@@ -1,7 +1,9 @@
 // 시뮬레이터 목록과 실행 화면
-import { h, clear } from '../app/dom.js'; import { simContext } from '../sim/kit.js'; import { space } from '../app/store.js'; import { spaceOf } from '../core/engine.js';
+import { h, clear } from '../app/dom.js'; import { simContext } from '../sim/kit.js'; import { space } from '../app/store.js'; import { spaceOf } from '../core/engine.js'; import { pathOf } from '../core/path.js';
 export default function (app, params) {
-  const { reg } = app.lab; if (params.id) return open(app, params); const G = new Map(); const sp = space(); for (const s of [...reg.sims.values()].sort((a, b) => (sp === 'fun' ? (a.space === 'both') - (b.space === 'both') : 0))) { const w = s.space || 'exam'; if (w !== 'both' && w !== sp) continue; const k = (sp === 'fun' && s.funGroup) || s.group || '기타'; (G.get(k) || G.set(k, []).get(k)).push(s); }
+  const { reg } = app.lab; if (params.id) return open(app, params); const G = new Map(), sp = space(), all = [...reg.sims.values()].filter(s => ['both', sp].includes(s.space || 'exam'));
+  if (sp === 'fun') { const P = pathOf(reg), at = s => P.at.get((s.funUnits || s.units || []).find(u => P.at.has(u))); all.sort((a, b) => (at(a)?.no ?? 1e9) - (at(b)?.no ?? 1e9)); for (const s of all) { const u = at(s), k = u ? `${u.step.no}. ${u.step.name}` : s.funGroup || s.group || '기타'; (G.get(k) || G.set(k, []).get(k)).push(s); } } // 흥미 공부는 배우는 순서대로, 처음 쓰이는 단원의 마디에
+  else for (const s of all) { const k = s.group || '기타'; (G.get(k) || G.set(k, []).get(k)).push(s); }
   return { el: h('div', { class: 'page', 'data-ink': 'blue' }, h('header', h('h1', '시뮬레이터'), h('p', { class: 'lead' }, '직접 값을 바꾸고 끌어 보면서 확인하세요. 문제를 푼 뒤 ‘시뮬레이터로 확인’을 누르면 그 문제의 조건 그대로 열려요.')), h('div', { class: 'stack', style: { gap: '26px' } }, [...G].map(([g, l]) => h('section', h('h2', { style: { marginBottom: '8px' } }, g), h('div', { class: 'simlist' }, l.map(s => h('button', { onclick: () => app.go('sims', { id: s.id }) }, h('b', s.title), h('span', s.desc)))))))) };
 }
 function open(app, { id, p = {}, back, backTo = '문제로 돌아가기' }) {

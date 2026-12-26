@@ -21,11 +21,11 @@ export function renderRich(s, katex) {
     try { return katex.renderToString(p.k === 'tex' ? '\\displaystyle ' + tex : tex, { displayMode: p.k === 'display', throwOnError: true, strict: 'ignore' }); } catch { return `<code class="texerr">${p.v}</code>`; }
   }), parts);
 }
-/** 짧은 수식은 중간에서 줄이 바뀌지 않게 하고, 바로 붙은 괄호·쉼표·조사·단위와 떨어지지 않게 묶습니다 */
-const AFTER = /^(?: [A-Za-z°℃%][A-Za-z/²³·]{0,5}(?![A-Za-z]))?(?:[)\],.’”?!%]+|[은는이가을를과와의로인에])*/;
+/** 짧은 수식은 중간에서 줄이 바뀌지 않게 하고, 바로 붙은 괄호·쉼표·조사·단위와 떨어지지 않게 묶습니다. 긴 수식은 중간에서 나뉘어도 되지만 바로 뒤의 '입니다' 같은 말은 붙들어 둡니다(U+2060) */
+const AFTER = /^(?: [A-Za-z°℃%][A-Za-z/²³·]{0,5}(?![A-Za-z]))?(?:(?:[)\],.’”?!%]+|[은는이가을를과와의로인에])+|[가-힣])?/;
 function glue(html, parts) {
   const h = html.slice(), pre = {}, post = {};
-  parts.forEach((p, i) => { if (p.k !== 'tex' || p.v.length > 34) return; pre[i] = post[i] = ''; if (parts[i - 1]?.k === 'text') { const m = h[i - 1].match(/[(\[‘“]$/); if (m) { pre[i] = m[0]; h[i - 1] = h[i - 1].slice(0, -1); } } if (parts[i + 1]?.k === 'text') { const m = h[i + 1].match(AFTER)[0]; post[i] = m; h[i + 1] = h[i + 1].slice(m.length); } });
+  parts.forEach((p, i) => { if (p.k !== 'tex') return; if (p.v.length > 34) { if (parts[i + 1]?.k === 'text' && /^[가-힣)\],.’”?!%]/.test(h[i + 1])) h[i + 1] = '\u2060' + h[i + 1]; return; } pre[i] = post[i] = ''; if (parts[i - 1]?.k === 'text') { const m = h[i - 1].match(/[(\[‘“]$/); if (m) { pre[i] = m[0]; h[i - 1] = h[i - 1].slice(0, -1); } } if (parts[i + 1]?.k === 'text') { const m = h[i + 1].match(AFTER)[0]; post[i] = m; h[i + 1] = h[i + 1].slice(m.length); } });
   return h.map((x, i) => (i in pre ? `<span class="nb">${pre[i]}${x}${post[i]}</span>` : x)).join('');
 }
 /** 외부(AI)에서 온 글은 태그를 모두 무력화한 뒤 수식만 살립니다 */
@@ -34,11 +34,11 @@ export const renderUntrusted = (s, katex) => renderRich(String(s ?? '').replace(
 /* ───────── 수식 뒤 조사 바로잡기: 수식을 소리 내어 읽었을 때의 받침을 따릅니다 ───────── */
 const groupStart = s => { if (!s.endsWith('}') || s.endsWith('\\}')) return -1; let d = 0; for (let i = s.length - 1; i >= 0; i--) { if (s[i] === '}' && s[i - 1] !== '\\') d++; else if (s[i] === '{' && s[i - 1] !== '\\') { d--; if (!d) return i; } } return -1; };
 /** 단위를 읽었을 때의 끝소리: 3 m 는 '미터', 3 kg 은 '킬로그램' */
-const UNIT = { m: '터', km: '터', cm: '터', mm: '터', nm: '터', L: '터', mL: '터', s: '초', ms: '초', g: '램', kg: '램', mg: '램', N: '턴', kN: '턴', J: '줄', kJ: '줄', MJ: '줄', W: '트', kW: '트', MW: '트', V: '트', kV: '트', eV: '트', keV: '트', MeV: '트', GeV: '트', A: '어', mA: '어', K: '빈', Pa: '칼', kPa: '칼', atm: '압', Hz: '츠', kHz: '츠', C: '롱', F: '럿', nF: '럿', pF: '럿', fF: '럿', T: '라', mT: '라', H: '리', mH: '리', mol: '몰', min: '분', h: '간', rad: '안', dB: '벨', year: '년' };
+const UNIT = { m: '터', km: '터', cm: '터', mm: '터', nm: '터', L: '터', mL: '터', s: '초', ms: '초', g: '램', kg: '램', mg: '램', N: '턴', kN: '턴', J: '줄', kJ: '줄', MJ: '줄', W: '트', kW: '트', MW: '트', V: '트', kV: '트', eV: '트', keV: '트', MeV: '트', GeV: '트', TeV: '트', fm: '터', ns: '초', ps: '초', fs: '초', b: '반', mb: '반', nb: '반', pb: '반', fb: '반', A: '어', mA: '어', K: '빈', Pa: '칼', kPa: '칼', atm: '압', Hz: '츠', kHz: '츠', C: '롱', F: '럿', nF: '럿', pF: '럿', fF: '럿', T: '라', mT: '라', H: '리', mH: '리', mol: '몰', min: '분', h: '간', rad: '안', dB: '벨', year: '년' };
 const unitEnd = x => { const m = x.match(/\\,\s*\\mathrm\{((?:[^{}]|\{[^{}]*\})*)\}$/) || x.match(/^\\mathrm\{((?:\\mu )?[A-Za-z]{2,3}|\\mu [A-Za-z]|(?:\\mu )?[A-Za-z]{2}\^(?:\d|\{-?\d\}))\}$/); if (!m) return null; const t = m[1].split(/\/|\\cdot/).pop().trim(); return /\^\{?-?\d/.test(t) ? '곱' : UNIT[t.replace(/^\\mu\s*/, '')] || (/\\Omega$/.test(t) ? '옴' : null); };
 export function texEnd(x) {
-  x = x.replace(/(\\[,;!: ]|\s)+$/g, ''); if (!x) return null; const un = unitEnd(x); if (un) return un; if (/\\end\{\w+\}$/.test(x)) return null; if (/\^\{?\\circ\}?$/.test(x)) return '도'; if (/%$/.test(x)) return '트'; if (/\\varnothing$/.test(x)) return '합'; if (/\\cdots$|\\dots$/.test(x)) return null;
-  if (/\\(pi|alpha|beta|theta|gamma|sigma|omega)$/.test(x)) return '아'; if (/\\[a-zA-Z]+$/.test(x)) return null; if (/\^\w$/.test(x)) return '곱'; const t = x.match(/_(\w)$/); if (t) return t[1];
+  x = x.replace(/(\\[,;!: ]|\s)+$/g, ''); if (!x) return null; const un = unitEnd(x); if (un) return un; if (/\\end\{\w+\}$/.test(x)) return null; if (/\^\{?\\circ\}?$/.test(x)) return '도'; if (/%$/.test(x)) return '트'; if (/\\varnothing$/.test(x)) return '합'; if (/(?:^|[^a-zA-Z\\])(?:K|D|B|Z|W|\\(?:pi|Sigma|Xi|Delta|rho|Lambda|Omega|eta|bar\s*(?:K|D|B|\\?[A-Za-z]+|\{[^{}]*\})))\s*\^(?:0|\{[*+\-0]+\})$/.test(x)) return '아'; if (/\\bar\s*(?:\\[a-zA-Z]+|[a-zA-Z]|\{[^{}]*\})$|\\overline\{\\mathbf\s*(?:\w|\{\w+\})\}$/.test(x)) return '아'; if (/\\cdots$|\\dots$/.test(x)) return null;
+  if (/\\rangle$/.test(x)) return texEnd(x.slice(0, -7)); if (/\\(pi|alpha|beta|theta|gamma|sigma|omega|psi|phi|varphi|chi|xi|eta|zeta|tau|mu|nu|rho|delta|lambda|kappa|Psi|Phi|Delta|Lambda|Sigma|Omega|Xi|Gamma|Theta|Pi|hbar|dagger|infty)$/.test(x)) return '아'; if (/\\(epsilon|varepsilon|Upsilon|upsilon)$/.test(x)) return '론'; if (/\\[a-zA-Z]+$/.test(x)) return null; if (/\^\w$/.test(x)) return '곱'; const t = x.match(/_(\w)$/); if (t) return t[1];
   const g = groupStart(x); if (g >= 0) { const inner = x.slice(g + 1, -1), before = x.slice(0, g); if (before.endsWith('^')) return '곱'; if (before.endsWith('}')) { const g2 = groupStart(before); if (g2 >= 0 && /\\d?frac$/.test(before.slice(0, g2))) return texEnd(before.slice(g2 + 1, -1)); } return texEnd(inner); }
   if (/\\\}$/.test(x)) return texEnd(x.slice(0, -2)); if (/[)\]|]$/.test(x)) return texEnd(x.replace(/(\\right)?[)\]|]$/, '')); return x[x.length - 1];
 }

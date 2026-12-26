@@ -1,5 +1,5 @@
 // AI 튜터: 질문하기, 서술형 연습, AI 문제 만들기. 키가 없어도 서술형 연습은 스스로 채점하며 쓸 수 있습니다.
-import { h, clear, rich, md, seg, toast, errText as msg } from '../app/dom.js'; import { problemView, solutionView } from '../app/widgets.js'; import { S, saveSettings, weakTypes, attempts, stat, space } from '../app/store.js'; import { SUBJECTS, inSpace, CIRC, LEVEL_NAME, makeProblem } from '../core/engine.js'; import { session } from './practice.js';
+import { h, clear, rich, md, seg, toast, errText as msg } from '../app/dom.js'; import { problemView, solutionView } from '../app/widgets.js'; import { S, saveSettings, weakTypes, attempts, stat, space, learned } from '../app/store.js'; import { SUBJECTS, inSpace, CIRC, LEVEL_NAME, makeProblem } from '../core/engine.js'; import { pathOf } from '../core/path.js'; import { session } from './practice.js';
 
 const plain = s => String(s ?? '').replace(/<svg[\s\S]*?<\/svg>/g, '[그림]').replace(/<\/t[hd]>/g, ' | ').replace(/<\/tr>|<br>|<\/p>/g, '\n').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
 /** 문제를 AI가 읽을 글로 */
@@ -10,7 +10,7 @@ const RULES = { exam: `너는 2028학년도 수능(2022 개정 교육과정)을 
 - 학생이 답을 달라고 하기 전에는 정답을 바로 말하지 말고, 다음에 할 한 걸음만 알려 줘.
 - 통합사회는 자료에서 읽을 수 있는 것과 외워야 하는 개념을 나누어 설명하고, 의견이 갈리는 문제는 한쪽 편을 들지 마.
 - 확실하지 않으면 확실하지 않다고 말해. 지어내지 마.`,
-  fun: `너는 대학 수학과 물리, 전기와 반도체를 시험이 아니라 흥미로 공부하는 학생의 과외 선생님이야. 과목은 선형대수, 미적분학, 미분방정식(편미분방정식까지), 수리물리, 카오스와 프랙탈, 군론, 일반물리학, 현대물리, 고전역학, 회로 이론, 반도체 물리, 전자 회로, 디지털과 컴퓨터, 반도체 공정이야.
+  fun: `너는 대학 수학과 물리, 전기와 반도체, 양자와 입자를 시험이 아니라 흥미로 공부하는 학생의 과외 선생님이야. 과목은 선형대수, 미적분학, 미분방정식(편미분방정식까지), 수리물리, 카오스와 프랙탈, 군론, 일반물리학, 현대물리, 고전역학, 회로 이론, 반도체 물리, 전자 회로, 디지털과 컴퓨터, 반도체 공정, 양자역학의 언어(브라켓, 델타함수, 스핀), 양자전기역학(경로적분, 생성과 소멸, 파인먼 도형), 리군과 SU(3), 입자물리(가속기, 보존 법칙, 쿼크모형, 표준모형)야.
 - 한국어 해요체로 답해. 수식은 $...$ 안에 LaTeX로 써. 표는 쓰지 마.
 - 고등학교 수학과 물리는 안다고 보고, 대학 개념은 뜻과 그림부터 설명한 다음 식을 써. 새 기호는 처음 나올 때 읽는 법과 뜻을 말해 줘.
 - 계산은 단계를 건너뛰지 말고, 단위와 극한(아주 크거나 작을 때)으로 답이 그럴듯한지 확인하는 습관을 보여 줘.
@@ -25,9 +25,12 @@ export default async function (app, params) {
   const need = t => h('div', { class: 'sheet empty', style: { borderColor: 'var(--rule)' } }, h('h2', '아직 AI가 연결되지 않았어요'), h('p', t), h('p', '설정에서 서비스를 고르고 키를 붙여 넣으면 바로 쓸 수 있어요. 키는 이 컴퓨터에만 암호화해 저장돼요. AI를 쓸 때는 보내는 질문과 문제가 그 서비스로 전송돼요.'), h('div', { class: 'row' }, h('button', { class: 'btn pri', onclick: () => app.go('settings') }, '설정에서 키 넣기'), h('button', { class: 'btn', onclick: () => { tab = 'essay'; go('essay'); } }, 'AI 없이 서술형 연습하기')));
   const go = t => app.go('ai', { ...params, tab: t }); const draw = () => { clear(body).append({ ask: askTab, essay: essayTab, make: makeTab }[tab]()); };
 
+  /** 어디까지 배웠는지: 안 배운 말을 설명 없이 쓰지 않게 */
+  const far = () => { const P = pathOf(app.lab.reg, S.settings.fun.goal), on = P.list.filter(u => learned(u.id)), now = P.list.find(u => !learned(u.id)); return `\n\n학생이 쓰는 프로그램의 배우는 순서: ${P.list.map(u => u.name).join(' → ')}\n이미 배운 단원: ${on.length ? on.map(u => u.name).join(', ') : '아직 없음'}${now ? `\n지금 배울 차례: ${now.name}` : ''}\n되도록 배운 단원의 말로 설명하고, 아직 배우지 않은 개념이 꼭 필요하면 뜻을 한 문장으로 먼저 알려 줘.`; };
+
   /* ───────── 질문하기 ───────── */
   function askTab() {
-    const p = keep.ask, sys = RULE + (p ? `\n\n학생이 지금 보고 있는 문제와, 프로그램이 검산한 정답과 풀이야. 정답은 이것이 맞아. 학생이 직접 묻기 전에는 정답을 말하지 마.\n<문제>\n${asText(p, { answer: true })}\n</문제>${keep.mine !== null && keep.mine !== undefined ? `\n학생이 고른 답: ${p.kind === 'choice' ? CIRC[keep.mine] : keep.mine}` : ''}` : '');
+    const p = keep.ask, sys = RULE + (fun ? far() : '') + (p ? `\n\n학생이 지금 보고 있는 문제와, 프로그램이 검산한 정답과 풀이야. 정답은 이것이 맞아. 학생이 직접 묻기 전에는 정답을 말하지 마.\n<문제>\n${asText(p, { answer: true })}\n</문제>${keep.mine !== null && keep.mine !== undefined ? `\n학생이 고른 답: ${p.kind === 'choice' ? CIRC[keep.mine] : keep.mine}` : ''}` : '');
     const list = h('div', { class: 'chat', 'aria-live': 'polite' }), inp = h('textarea', { placeholder: p ? '이 문제에 대해 궁금한 것을 물어보세요' : fun ? '예: 행렬의 곱이 왜 변환을 이어서 하는 것과 같나요?' : '예: 정적분에서 넓이를 구할 때 왜 절댓값을 쓰나요?', rows: 3, onkeydown: e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(inp.value); } } }), btn = h('button', { class: 'btn pri', onclick: () => send(inp.value) }, '보내기'), quick = h('div', { class: 'row' }); const add = m => { const x = h('div', { class: 'msg' + (m.role === 'user' ? ' me' : ''), html: m.role === 'user' ? md(m.show || m.content) : md(m.content) }); list.append(x); return x; };
     const wrong = p && keep.mine !== null && keep.mine !== undefined && keep.mine !== p.answer; const Q = p ? [['힌트 하나만', '정답은 말하지 말고, 지금 할 수 있는 첫 단계만 힌트로 알려 주세요.'], ...(wrong ? [['내 답이 왜 틀렸을까', '제가 고른 답이 나오려면 어디에서 실수했을 가능성이 큰지 짚어 주세요. 정답은 아직 말하지 마세요.']] : []), ['쓰인 개념 설명', '이 문제를 푸는 데 필요한 개념을 짧은 예와 함께 설명해 주세요.'], ['다른 풀이', '프로그램의 풀이와 다른 방법이 있으면 단계별로 보여 주세요.']] : [['내 약점 분석', null], ['개념 확인 질문 받기', `${fun ? '대학 수학, 대학 물리, 전기와 반도체' : '수학, 통합과학, 통합사회'} 가운데 하나에서 제가 개념을 제대로 아는지 확인할 수 있는 질문을 하나만 해 주세요. 제가 답하면 고쳐 주세요.`]];
     const weak = () => { const w = weakTypes(8), a = attempts().filter(x => !x.retry).slice(-200), t = stat(a); return `제 최근 기록이에요. 최근 ${t.n}문제 정답률 ${t.rate === null ? '-' : Math.round(t.rate * 100) + '%'}.\n약한 유형:\n${w.map(x => `- ${x.n} (${S.units?.get(x.u)?.name || x.u}): 최근 ${x.tries}번 중 정답률 ${Math.round(x.rate * 100)}%`).join('\n') || '- 아직 없음'}\n이 기록에서 공통으로 부족한 개념을 두세 가지로 추려 주고, 이번 주에 무엇부터 하면 좋을지 알려 주세요. 기록이 적으면 적다고 말해 주세요.`; };

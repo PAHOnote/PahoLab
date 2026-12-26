@@ -5,7 +5,7 @@
 | 공간 | 하는 일 | 과목 | 겉모습 |
 |---|---|---|---|
 | **수능** (`exam`) | 2028 수능(2027-11-18) 준비 | 수학(대수, 미적분Ⅰ, 확률과 통계, 간접 범위인 공통수학), 통합과학, 통합사회 | OMR 답안지 |
-| **흥미 공부** (`fun`) | 시험과 상관없이 좋아서 하는 공부 | 대학 수학, 대학 물리, 전기와 반도체 | 모눈 공책 |
+| **흥미 공부** (`fun`) | 시험과 상관없이 좋아서 하는 공부 | 대학 수학, 대학 물리, 전기와 반도체, 양자와 입자 | 모눈 공책 |
 
 문제, 복습, 통계, 공부 시간, 기록 파일이 공간마다 따로입니다. **둘을 섞지 마세요.** 시험 공부와 좋아서 하는 공부를 나누려고 만든 공간입니다. 수능 공간에는 D-day, 모의고사가 있고, 흥미 공간에는 개념 노트가 있고 날짜 압박이나 점수가 없습니다.
 사용자가 "기능을 추가해 줘"라고 하면 이 안내서대로 `modules` 폴더에 넣으면 됩니다. 빌드 과정은 없습니다. 글 파일을 넣고 프로그램에서 F5를 누르면 바로 적용됩니다.
@@ -19,13 +19,14 @@
 |---|---|---|
 | `modules/<이름>/index.js` | 문제 유형, 시뮬레이터, 새 화면. **새 기능은 거의 다 여기** | 예 |
 | `modules/_example/` | 본보기. `_`로 시작하는 폴더는 불러오지 않음 | 복사해서 쓰기 |
-| `modules/_uni/` | 흥미 과목 모듈들이 함께 쓰는 도구 (답 만들기, 등고선, 급수, 회로 그림, 부울 대수, 8비트 컴퓨터) | 예 |
+| `modules/_uni/` | 흥미 과목 모듈들이 함께 쓰는 도구 (답 만들기, 등고선, 급수, 회로 그림, 부울 대수, 8비트 컴퓨터, 복소 행렬, 입자표, SU(3) 무게, 파인먼 도형) | 예 |
 | `modules/_soc/` | 통합사회 문제 도구(보기 뽑기, 짝짓기, 성질표)와 세계 지도 | 예 |
 | `app/ui/` | 화면 본체 (`js/pages`, `js/app`, `js/core`, `js/sim`, `css`) | 꼭 필요할 때만 |
+| `app/ui/js/core/path.js` | 흥미 공부의 배우는 순서: 단원의 차례, 먼저 볼 단원과 그 까닭, 목표 | 예 |
 | `app/main.js`, `app/preload.js`, `app/update.js` | 창, 파일 저장, AI 통신, PDF, 업데이트 | 되도록 그대로 |
 | `data/` | 사용자의 공부 기록과 설정 | **쓰기·지우기 금지.** 읽기만 |
 | `data/claude/학습기록.md` | 수능 공부 요약. 프로그램이 자동으로 씀. 단원별 정답률, 약한 유형, 최근 틀린 문제 | 읽기만 |
-| `data/claude/흥미공부기록.md` | 흥미 공부 요약. 읽은 노트, 푼 문제, 공부 시간 | 읽기만 |
+| `data/claude/흥미공부기록.md` | 흥미 공부 요약. 배운 단원, 푼 문제, 공부 시간 | 읽기만 |
 | `data/keys.json` | 암호화된 AI 키 | 열지도 옮기지도 말 것 |
 | `runtime/` | Electron 45.8.2 공식 실행기 그대로. `resources/app`의 두 파일만 더했음(실행기를 그냥 켜도 PahoLab이 열리게 `app/main.js`로 이어 줌) | 손대지 말 것 |
 | `tools/` | 검사 도구와 설치 파일 만들기 (리눅스 작업 공간에서 씀) | 예 |
@@ -80,7 +81,7 @@ lab.gen({
 - 답이 0이나 1인 확률·경우의 수는 엔진이 버립니다. 필요하면 `allowTrivial: true`.
 - 오답은 실제로 하는 실수(부호, 끝값, 계수 빠뜨림)에서 만드세요.
 - 교육과정: 2022 개정. **미적분Ⅰ은 다항함수의 미적분까지**, 삼각함수의 미분·급수·이계도함수 활용은 범위 밖. 확률과 통계에 모비율 추정은 있고 원순열은 없음.
-- 글투는 수능 문제처럼. 수식 안에 한글을 넣지 않기. 수식 뒤 조사(`은/는`, `이/가` 등)는 자동으로 맞춰집니다. 괄호 속 말은 건너뛰고 그 앞 글자에 맞춥니다.
+- 글투는 수능 문제처럼. 수식 안에 한글을 넣지 않기. 수식 뒤 조사(`은/는`, `이/가` 등)는 자동으로 맞춰집니다. 괄호 속 말은 건너뛰고 그 앞 글자에 맞춥니다. 입자 이름의 어깨글자(`^+`, `^-`, `^0`, `^{*0}`)와 윗줄(`\bar{n}`)은 플러스, 제로, 바처럼 받침 없이 읽습니다. 노트 글은 자동으로 고치지 않으니 처음부터 맞게 씁니다.
 - 기출문제나 시중 교재의 문장을 베끼지 마세요. 유형만 참고하고 새로 씁니다.
 
 `lab`에 들어 있는 계산 도구 (`app/ui/js/core/math.js`)
@@ -90,7 +91,7 @@ lab.gen({
 - `gcd lcm fact nPr nCr nHr isSquare divisors range sum near surd perms combos tuples`, 수치 `integrate slope zeros limit Phi phi`
 - 표기 `T.par T.co T.sg T.sgt T.xm T.rt T.arb T.cases T.mat T.pi T.num`, 조사 `josa('3', '은')`
 - 표준정규분포표 `Z`, `zp(z)`, 표 그림 `F.ztable()`
-- 그림 `F.plane({w,h,x:[],y:[]})` → `.fn(f) .area(f,g,a,b) .pt(x,y,'A') .seg() .lab() .tx() .ty() .svg()`, `F.new(w,h)` → `.line .path .poly .rect .circle .ellipse .dot .text .arrow .arc .svg()`, `F.table(rows,{side,cap})`, `F.box(html)`, `F.row(그림1, 그림2)`. 그림 글자는 `V_{out}` `x^2`를 알아듣고, 단위(V, m, s, kHz…)는 바로 세움. 단위와 이름이 같은 변수(`s`, `m`, `g`)는 `.text(x, y, 's', { i: true })`
+- 그림 `F.plane({w,h,x:[],y:[]})` → `.fn(f) .area(f,g,a,b) .pt(x,y,'A') .seg() .lab() .tx() .ty() .svg()`, `F.new(w,h)` → `.line .path .poly .rect .circle .ellipse .dot .text .arrow .arc .svg()`, `F.table(rows,{side,cap})`, `F.box(html)`, `F.row(그림1, 그림2)`. 그림 글자는 `V_{out}` `x^2` `K^-` `Δ^{++}`를 알아듣고, 단위(V, m, s, kHz…)는 바로 세움. 단위와 이름이 같은 변수(`s`, `m`, `g`)는 `.text(x, y, 's', { i: true })`
 
 단원 id
 
@@ -105,11 +106,23 @@ lab.gen({
 | 통합사회1 | `h1-view` 통합적 관점, `h1-happy` 행복, `h1-nat` 자연환경과 인간, `h1-cul` 문화와 다양성, `h1-spa` 생활공간과 사회 |
 | 통합사회2 | `h2-right` 인권 보장과 헌법, `h2-just` 사회정의와 불평등, `h2-mkt` 시장경제와 지속가능발전, `h2-peace` 세계화와 평화, `h2-fut` 미래와 지속가능한 삶 |
 
-| 대학 수학 (흥미) | `la-map` 행렬과 선형변환, `la-sys` 연립방정식과 계수, `la-det` 행렬식과 역행렬, `la-vec` 벡터공간과 직교, `la-eig` 고윳값과 대각화 / `uc-diff` 초월함수의 미분, `uc-int` 적분 기법과 이상적분, `uc-ser` 급수와 테일러 전개, `uc-mul` 다변수 미적분, `uc-vec` 벡터 해석 / `de-1` 1계, `de-2` 2계 미분방정식, `de-pde` 편미분방정식 / `mm-cpx` 복소수와 오일러 공식, `mm-four` 푸리에 급수 / `mx-chaos` 카오스와 프랙탈, `mx-group` 군론과 대칭 |
-| 대학 물리 (흥미) | `gp-mech` 역학, `gp-rot` 회전, `gp-grav` 중력과 궤도, `gp-wave` 진동과 파동, `gp-therm` 열역학, `gp-em` 전자기학 / `mp-rel` 특수 상대론, `mp-qm` 양자역학 입문, `mp-stat` 통계역학 / `cm-osc` 감쇠 진동과 공명, `cm-lag` 라그랑주 역학 |
+| 대학 수학 (흥미) | `la-map` 행렬과 선형변환, `la-sys` 연립방정식과 계수, `la-det` 행렬식과 역행렬, `la-vec` 벡터공간과 직교, `la-eig` 고윳값과 대각화 / `uc-diff` 초월함수의 미분, `uc-int` 적분 기법과 이상적분, `uc-ser` 급수와 테일러 전개, `uc-mul` 다변수 미적분, `uc-vec` 벡터 해석 / `mm-cpx` 복소수와 오일러 공식, `mm-four` 푸리에 급수 / `de-1` 1계, `de-2` 2계 미분방정식, `de-pde` 편미분방정식 / `mx-chaos` 카오스와 프랙탈, `mx-group` 군론과 대칭 |
+| 대학 물리 (흥미) | `gp-mech` 역학, `gp-rot` 회전, `gp-grav` 중력과 궤도, `gp-wave` 진동과 파동, `gp-em` 전자기학, `gp-therm` 열역학 / `cm-osc` 감쇠 진동과 공명, `cm-lag` 라그랑주 역학 / `mp-rel` 특수 상대론, `mp-qm` 양자역학 입문, `mp-stat` 통계역학 |
 | 전기와 반도체 (흥미) | `ec-dc` 직류 회로, `ec-rc` 과도 응답, `ec-ac` 교류와 임피던스, `ec-fil` 필터 / `sd-band` 에너지띠와 캐리어, `sd-tran` 드리프트와 확산, `sd-pn` PN 접합, `sd-mos` MOSFET / `el-dio` 다이오드 회로, `el-amp` 트랜지스터 증폭기, `el-op` 연산 증폭기 / `dg-log` 논리 회로, `dg-seq` 순차 회로, `dg-cpu` 컴퓨터 구조 / `ic-cmos` CMOS 회로, `ic-fab` 공정과 수율 |
+| 양자와 입자 (흥미) | `qa-ket` 브라켓과 연산자, `qa-delta` 델타함수와 위치·운동량, `qa-spin` 스핀과 각운동량 / `qe-path` 경로적분, `qe-field` 입자의 생성과 소멸, `qe-rel` 상대론적 방정식과 반입자, `qe-fey` 파인먼 도형과 QED / `pp-acc` 입자가속기, `pp-kin` 충돌과 붕괴의 계산 / `qg-lie` 행렬군과 리대수, `pp-iso` 아이소스핀과 기묘도, `qg-su3` SU(3)와 표현, `pp-quark` 쿼크모형 / `pp-color` 색과 무거운 쿼크, `pp-sm` 약력과 표준모형 |
 
-새 단원은 `lab.unit({ id, name, course, courseName, subject: 'math'·'sci'·'soc'·'umath'·'uphys'·'uelec' })`로 추가합니다. 새 과목은 모듈에서 `lab.subject({ id, name, ink, space: 'fun' 또는 'exam', courses: [{ id, name, units: [{ id, name }] }] })`로 추가합니다. 잉크 색은 `rose`, `green`, `ochre`, `violet`, `blue` 가운데 고릅니다.
+새 단원은 `lab.unit({ id, name, course, courseName, subject: 'math'·'sci'·'soc'·'umath'·'uphys'·'uelec'·'upart' })`로 추가합니다. 새 과목은 모듈에서 `lab.subject({ id, name, ink, space: 'fun' 또는 'exam', courses: [{ id, name, units: [{ id, name }] }] })`로 추가합니다. 잉크 색은 `rose`, `green`, `ochre`, `violet`, `blue` 가운데 고릅니다.
+
+### 배우는 순서 (흥미 공부)
+
+흥미 공부의 첫 화면은 **앞에서 배운 것만으로 다음 단원이 읽히는 순서**입니다. 자료는 모두 `app/ui/js/core/path.js`에 있고, 첫 화면, 단원 화면의 '먼저 볼 단원'과 '쓰이는 곳', '다음' 단추, 문제를 다 푼 뒤의 안내, 시뮬레이터 목록, AI 튜터에게 주는 설명이 이것을 함께 씁니다.
+
+- `STEPS`: 마디의 목록. 단원마다 `'단원 id': ['한 줄 소개', { '먼저 볼 단원 id': '왜 먼저인지' }]`. 까닭은 "고유벡터를 새 눈금으로 삼아요"처럼 앞 단원의 무엇이 어디에 쓰이는지 한 문장으로 적습니다.
+- `ROADS`: 큰길(수학과 물리의 바탕)과 갈래(양자와 입자, 전기와 반도체). 갈래는 큰길을 마친 뒤 어느 쪽을 먼저 가도 됩니다. `GOALS`: '어디까지 갈까요'의 목표. 그 단원에 닿는 데 필요한 단원만 남깁니다.
+- 새 단원은 먼저 볼 단원들 뒤에 넣고, 그 단원을 쓰는 뒤 단원의 까닭도 함께 적습니다. 모듈에서 넣는 단원은 `lab.unit({ …, line: '한 줄 소개', need: { 'qa-ket': '까닭' } })`로 자리를 정할 수 있습니다. 안 적으면 과목 이름을 단 새 갈래로 맨 뒤에 놓입니다.
+- 노트를 쓸 때는 앞 단원들에서 배운 말만 씁니다. 뒤에 나올 말을 꼭 써야 하면 그 자리에서 한 문장으로 풀어 주거나 "나중에 '브라켓과 연산자'에서 만나요"처럼 어디서 배우는지 적습니다. 문제도 그 단원까지 배운 것만으로 풀 수 있어야 합니다.
+- `node tools/check.mjs`가 먼저 볼 단원이 정말 앞에 있는지, 빠지거나 겹친 단원이 없는지 확인합니다.
+- 배운 단원은 `lab.store.learned(단원)`(노트를 다 읽었거나 숙련도 4칸 이상), 표시는 `lab.store.markRead(단원, 켬)`입니다. 어느 단원까지의 길만 보여 주려면 `app.go('home', { goal: '단원 id' })`.
 
 ### 통합사회 문제
 
@@ -141,7 +154,8 @@ export default function (lab) {
 - `say(r, 정답, [오답])`: 식이나 글이 답인 객관식. `bq(r, 글, [[보기, 참?, 설명, 묶음, 확인 함수], …], 힌트)`: ㄱㄴㄷ
 - 물리 상수 `K`, 검산 도구 `rk4 simpson toInf dbl pd maxOf det rank rref inv`. `ap(값, n)`은 풀이에 쓸 표기로, 딱 떨어지면 `=`, 아니면 `\approx`를 붙여 줌(`aq`는 등호 앞의 식까지). 큰 수와 작은 수는 저절로 $1.6\times10^{-19}$ 꼴
 - 전기와 반도체 도구: `_uni/circuit.js`(회로도와 게이트 그림), `_uni/logic.js`(부울식 계산, 진리표, 카르노 맵 최소화), `_uni/sap.js`(8비트 컴퓨터: 어셈블리 → 메모리, 클록 한 번씩 실행). 문제와 시뮬레이터가 같은 계산을 씁니다.
-- 교육과정 제한은 없습니다. 대신 노트에 나온 내용만으로 풀 수 있게 하고, 처음 나오는 공식은 문제에 적어 주세요.
+- 양자와 입자 도구: `_uni/cx.js`(복소 행렬, 행렬 지수함수, 고윳값, 스핀 행렬, 겔만 행렬, 클레브슈-고르단), `_uni/parts.js`(입자표 `P`, 쿼크 `QK`, 수명 `life`, 주된 붕괴 `DEC`, 반응 판정 `judge`, 입자 뒤의 조사 `pj`), `_uni/su3.js`(무게 `weights`, 곱 `times`, 분해 `split`, 무게 그림 `wfig`), `_uni/feyn.js`(도형 모음 `DIA`, SVG로 그리기 `draw`). 문제와 노트의 그림은 `modules/uni-part/figs.js`에 있습니다. 입자의 질량과 수명은 문제에 직접 쓰지 말고 `P`에서 가져오세요.
+- 교육과정 제한은 없습니다. 대신 그 단원과 앞 단원의 노트에 나온 내용만으로 풀 수 있게 하고, 처음 나오는 공식은 문제에 적어 주세요.
 
 ### 개념 노트: `lab.note({ unit, body: [ … ] })`
 
@@ -157,7 +171,7 @@ export default function (lab) {
 
 - 화면 도구 `lab.ui`: `h('div', {class, onclick, html}, 자식…)`, `rich(글)`(수식 있는 글, **모듈이 쓴 글에만**), `md(글)`(AI 답이나 사용자가 쓴 글처럼 밖에서 온 글. 태그를 막음), `clear(el)`, `toast(글)`, `modal(제목, 내용, [{t, v}])`, `seg(항목, 값, 바뀔때)`, `problemView(문제)`, `solutionView(문제)`, `mmss`, `hm`, `tip`, `svg`
 - 저장: `await host.read('이름.json')`, `await host.write('이름.json', 글)`, `host.append`. `data` 폴더 안에만 저장됩니다. 파일 이름은 모듈 이름으로 시작하게 하세요. `localStorage`는 쓰지 마세요.
-- 기록: `lab.store`의 `attempts(공간)`, `cards(공간)`, `due(공간)`, `byDay(공간)`, `weakTypes(개수, 공간)`, `mastery(단원)`, `spent(며칠)`, `addAttempt(문제, {ok, ms, …})`, `addCard(문제)`. 공간을 안 적으면 지금 공간(`space()`)입니다. `S.attempts`를 바로 쓰면 두 공간이 섞이니 피하세요. 문제 수·난도 같은 선택은 `prefs()`
+- 기록: `lab.store`의 `attempts(공간)`, `cards(공간)`, `due(공간)`, `byDay(공간)`, `weakTypes(개수, 공간)`, `mastery(단원)`, `learned(단원)`, `spent(며칠)`, `addAttempt(문제, {ok, ms, …})`, `addCard(문제)`. 공간을 안 적으면 지금 공간(`space()`)입니다. `S.attempts`를 바로 쓰면 두 공간이 섞이니 피하세요. 문제 수·난도 같은 선택은 `prefs()`
 - 문제 뽑기: `app.lab.reg.gens`, `makeProblem`은 `lab.makeProblem(생성기, {seed, level, form})`. 문제 풀이 화면으로 보내기: `app.go('practice', { start: { gens: [...], count: 5, level: 2 } })`
 - AI: `host.ai.chat({ provider, model, base, system, messages, maxTokens })` → `{ text, cut }`. 설정값은 `lab.store.S.settings.ai`. 키가 없을 수 있으니 `host.ai.providers()`의 `hasKey`를 먼저 확인하고, 없으면 AI 없이 할 수 있는 길을 함께 보여 주세요. AI 답은 틀릴 수 있다고 표시하세요.
 
@@ -165,7 +179,7 @@ export default function (lab) {
 
 ## 5. 시뮬레이터 만들기: `lab.sim({ id, group, title, desc, units, gens, space, mount(c) })`
 
-`space`는 안 주면 수능, `'fun'`이면 흥미 공부, `'both'`면 두 곳. `both`일 때 흥미 공간에서 쓸 묶음과 단원은 `funGroup`, `funUnits`에 적습니다.
+`space`는 안 주면 수능, `'fun'`이면 흥미 공부, `'both'`면 두 곳. `both`일 때 흥미 공간에서 쓸 묶음과 단원은 `funGroup`, `funUnits`에 적습니다. 흥미 공간의 목록은 `units`(또는 `funUnits`)를 보고 배우는 순서대로 놓입니다.
 
 `c`로 조절판과 그림을 만듭니다 (`app/ui/js/sim/kit.js`).
 
@@ -173,7 +187,8 @@ export default function (lab) {
 - 결과: `const out = c.outs('값', [['키', '이름']]); out.set({ 키: 값 })`(값이 `null`이면 그 줄을 숨기고, `['새 이름', 값]`이면 이름도 바뀜), 범례 `c.over().set(['s1', '이름'], …)`, 관찰 과제 `c.tasks([['질문', '답'], …])`. **관찰 과제는 꼭 넣기.** 먼저 예상하고 움직여 확인하게 하는 것이 이 프로그램의 학습 방식입니다.
 - 좌표평면: `const P = c.plane({ x: [a,b], y: [c,d], equal, piX, fixed, lockY, xl, yl, left, handles: () => [{ x, y, col, set(x, y) }] }, p => { p.fn(f, {c:'s1'}); p.area(f, g, a, b); p.line(x1,y1,x2,y2,{dash}); p.pt(x,y,{t:'A'}); p.arrow(); p.bars(); p.poly(); p.text(); })`. 끌기, 확대, 두 번 눌러 되돌리기는 저절로 됩니다. 값이 바뀌면 `P.draw()`. 눈금 숫자를 빼려면 `xt: false`, `yt: false`. `left: 'edge'`는 x의 처음 값이 왼쪽 세로축 위에 오게, `bottom`은 가로축을 맨 아래에, `top`은 촘촘한 그림 위에 눈금 글자를 한 번 더. 범례를 나눈 칸에 붙이려면 `c.over(칸)`
 - 자유 그림: `c.canvas((g, o) => {…})`. `o.w`, `o.h`, `o.col.s1` 등. 움직임: `const L = c.loop(dt => {…}); L.start(); L.toggle()` (`dt`는 0~0.05초)
-- 대학용 도구: `modules/_uni/draw.js`의 `contour grid levels`(등고선), `mix`(색 섞기), `step`(룽게-쿠타 한 걸음), `modules/_uni/series.js`의 `series(f, a, n)`(정확한 테일러 계수), `radius`(수렴 반지름), `complexFn`(복소함수). 계산은 화면과 떼어 `modules/sim-uni-phys/phys.js`, `modules/sim-elec/{mna,dev,logic-lib}.js`, `modules/sim-uni-math2/calc.js`에 모아 두었고 `tools/calc/{phys,elec,math2}.mjs`가 이론값과 비교합니다. 새 시뮬레이터도 이렇게 나누세요
+- 대학용 도구: `modules/_uni/draw.js`의 `contour grid levels`(등고선), `mix`(색 섞기), `step`(룽게-쿠타 한 걸음), `modules/_uni/series.js`의 `series(f, a, n)`(정확한 테일러 계수), `radius`(수렴 반지름), `complexFn`(복소함수). 계산은 화면과 떼어 `modules/sim-uni-phys/phys.js`, `modules/sim-elec/{mna,dev,logic-lib}.js`, `modules/sim-uni-math2/calc.js`, `modules/sim-part/calc.js`에 모아 두었고 `tools/calc/{phys,elec,math2,part}.mjs`가 이론값과 비교합니다. 새 시뮬레이터도 이렇게 나누세요
+- 그리기 도구 `modules/sim-part/ui.js`: `inCanvas`(나눈 칸 안의 그림), `text`, `name`(`π^+`, `~ν_e`처럼 첨자와 윗줄이 있는 이름), `arrow`, `dial`(복소수를 시곗바늘로), `drag`(누르고 끌기), `pick`(하나만 눌린 단추 줄), `vis`(조절판 칸 숨기기), `far`(길이를 알맞은 단위로), `sci`. 다른 모듈에서도 `import tools from '../sim-part/ui.js'`로 쓸 수 있습니다
 - 식: `kit.fnOf('2x^2+1')`, `kit.compile(글)`. 이어 쓴 부등식 `a<b<c`, `=`, `그리고`, `또는`도 읽음
 - 무거운 계산: `new kit.Farm(new URL('./worker.js', import.meta.url))`. 프로세서 수만큼 나눠 돌림. 본보기는 `modules/sim-prob/worker.js`(횟수 나누기), `modules/sim-uni-math2/worker.js`(그림을 줄 묶음으로 나누기)
 - `id`는 모든 모듈에서 하나뿐이어야 합니다. 겹치면 그 모듈이 오류로 표시됩니다.
@@ -213,6 +228,13 @@ export default function (lab) {
 | `band` `drift` `pnj` `mosfet` | `{m,nd,na,T}`, `{mu,E}`, `{Na,Nd,V}`, `{vg,vd,vt,tox,log}` |
 | `kmap` `logic` `cpu8` | `{n,on:[…],dc:[…]}`, `{ex:'half'·'add4'·'dff'·'jk'·'counter'·'shift'·'lfsr'…}`, `{src:'어셈블리'}` |
 | `wafer` `litho` | `{A,D,n}`, `{lam,na,pitch}` |
+| `bloch` `stern` | `{th}`·`{v:[[re,im],[re,im]],ax}`·`{th,b:'z'}`, `{a:[각,…],s:[1,-1,…]}` |
+| `arrows` 빛의 화살표 / `action` `fock` | `{kind:'mirror'·'slit'·'glass',n}` / `{pot:'f'·'g'·'h'}`, `{n}`·`{kind:'b'·'f'·'c',m}` |
+| `feyn` 파인먼 도형 | `{d:'moller'·'emu'·'annih'·'bhabhaS'·'bhabhaT'·'compton'·'pair2'·'create'·'self'·'vac'·'vertex'·'mudec'·'beta'·'qqg'·'jet3'}` |
+| `liesum` `weights` | `{}`·`{e: 도}`, `{p,q}`·`{a:[p,q],b:[p,q]}`·`{g:2}`(스핀 더하기) |
+| `hadron` `zoo` `decay` | `{q:'uud'·'ud~'·'uu~\|dd~'}`, `{k:'O-'}`, `{k:'L'}`·`{a:['pi-','p'],b:['K0','L']}` (입자 이름은 `_uni/parts.js`의 `P`) |
+| `cyclo` `bubble` `peak` | `{B}`·`{V}`·`{K}`·`{kind:'lin'·'sync'}`, `{B}`·`{k}`·`{ev:'pair'·'pimue'·'lam'·'omega'}`, `{k:'Z'·'Jpsi'·'De++'…}` |
+| `confine` `nuosc` | `{a}`·`{kind:'em'·'w'}`, `{dm,E,L}` |
 | `qwell` `qwave` `orbital` `ising` | `{kind:'box'·'fin'·'ho'·'dbl'·'slope'·'many'·'own',n}`, `{kind:'one'·'two'·'step'·'slope',E,V,a}`, `{n,l,m}`, `{T}` |
 
 ## 6. 시험하기
@@ -220,14 +242,14 @@ export default function (lab) {
 작업 공간(리눅스)에서 합니다. 사용자의 컴퓨터에는 Node가 없어도 됩니다.
 
 ```bash
-node tools/check.mjs                 # 모든 유형 대량 검산
+node tools/check.mjs                 # 모든 유형 대량 검산, 노트의 수식, 배우는 순서
 node tools/check.mjs math-prob 1000  # 한 모듈만
 node tools/check.mjs --show st.prob.cond
 node tools/show.mjs math-prob 씨앗1   # 유형마다 한 문제씩 읽어 보기
 xvfb-run -a node tools/smoke.mjs     # 두 공간의 모든 화면·노트·시뮬레이터를 열어 오류 찾기, 사진 남기기
 xvfb-run -a node tools/monkey.mjs    # 시뮬레이터의 모든 단추·막대·끌기를 건드려 보기 (뒤에 `heat,drum`처럼 적으면 그것만)
 xvfb-run -a node tools/spaces.mjs    # 두 공간의 기록·복습·통계가 섞이지 않는지
-for f in tools/calc/*.mjs; do node $f; done   # 채점 규칙, 대학 문제 답, 물리·회로·반도체·논리·편미분·카오스·군론 계산, 업데이트
+for f in tools/calc/*.mjs; do node $f; done   # 채점 규칙, 대학 문제 답, 물리·회로·반도체·논리·편미분·카오스·군론·양자와 입자 계산, 업데이트
 ```
 
 사용자의 컴퓨터에서 직접 볼 때는 컴퓨터 사용 도구로 'PahoLab' 접근 허락을 받은 뒤 `open_application`으로 켜고 창 화면을 봅니다. 실제 공부 기록에 남으니 **문제를 풀거나 설정을 바꾸지 말고** 화면만 확인하세요.
@@ -238,7 +260,7 @@ for f in tools/calc/*.mjs; do node $f; done   # 채점 규칙, 대학 문제 답
 ## 7. 글과 디자인 규칙
 
 - 수능 공간의 겉모습은 **수능 OMR 답안지와 시험지**에서 왔습니다. 수학은 분홍, 통합과학은 초록, 통합사회는 황토, 시뮬레이터는 파랑 잉크. 얇은 선과 칸으로 나누고 그림자·둥근 카드·그라데이션은 쓰지 않습니다. 고른 것은 검게 칠한 칸, 채점은 빨간 펜 동그라미와 빗금입니다.
-- 흥미 공간은 **모눈 공책**입니다. 대학 수학은 황토(`ochre`), 대학 물리는 보라(`violet`), 전기와 반도체는 초록(`green`) 잉크. 숙련도는 모눈 다섯 칸으로 보여 줍니다. 선과 칸, 채점 방식은 수능 공간과 같습니다. `<html data-space>`로 나뉩니다.
+- 흥미 공간은 **모눈 공책**입니다. 대학 수학은 황토(`ochre`), 대학 물리는 보라(`violet`), 전기와 반도체는 초록(`green`), 양자와 입자는 분홍(`rose`) 잉크. 첫 화면은 배우는 순서이고 '과목별'로 바꿔 볼 수도 있습니다. 배운 단원은 번호 칸을 칠하고, 숙련도는 모눈 다섯 칸으로 보여 줍니다. 선과 칸, 채점 방식은 수능 공간과 같습니다. `<html data-space>`로 나뉩니다.
 - 글꼴: 화면 IBM Plex Sans KR, 문제 나눔명조, 수식 KaTeX. 모두 `app/fonts`, `app/lib`에 들어 있습니다(OFL, MIT).
 - 화면 글은 해요체로 짧게. 단추에는 하는 일을 그대로 적습니다. 색은 `app.css`의 변수만 씁니다.
 - 칭찬으로 부풀리지 않습니다. 틀린 것은 틀렸다고 하고, 다음에 할 일을 알려 줍니다.
@@ -272,6 +294,7 @@ for f in tools/calc/*.mjs; do node $f; done   # 채점 규칙, 대학 문제 답
 - Groq의 `llama-3.3-70b-versatile`은 2026-08-16에 끝났습니다. 기본 모델은 `openai/gpt-oss-120b`입니다. 서비스와 기본 모델은 `app/main.js`의 `PROVIDERS`에 있습니다.
 - 자동으로 만든 문제는 유형 연습용입니다. 수능 최고난도와 새 유형은 기출과 EBS로 채워야 합니다. 사용자에게도 그렇게 말해 주세요.
 - 전기와 반도체는 2~3학년 교재(회로 이론, 반도체 소자, 전자 회로, 디지털 논리, 공정 개론)의 뼈대입니다. 반도체 값은 300 K 실리콘($n_i=1.0\times10^{10}\,\mathrm{cm^{-3}}$)을 씁니다.
+- 양자와 입자는 브라켓, 경로적분, 양자전기역학, 리군, 입자가속기, 쿼크모형, 표준모형을 교양 과학책에서 학부 3~4학년 교재 첫머리까지 잇습니다. 장론의 적분은 결과만 쓰고, 대신 왜 그런지를 화살표와 도형으로 보여 줍니다. 입자의 값은 Particle Data Group의 2026년 표(중입자는 2025년 표)입니다. 해마다 조금씩 바뀌니 고칠 때는 `_uni/parts.js`만 고치면 됩니다.
 - 대학 과목 노트와 문제는 1학년 교재(일반물리학, 미적분학, 선형대수)와 2학년 초반(고전역학, 수리물리, 현대물리)의 뼈대입니다. 교재를 대신하지는 않습니다. 사용자가 더 깊이 가고 싶어 하면 그 단원의 노트와 유형을 늘려 주세요.
 
 바뀐 기록
@@ -281,3 +304,5 @@ for f in tools/calc/*.mjs; do node $f; done   # 채점 규칙, 대학 문제 답
 - 2026-12-26 1.2.0: 업데이트 기능. 켤 때 공개 저장소에서 새 버전을 확인하고, 설정에서 눌러 바꿈. 서명 확인, 되돌리기, 이전 버전 보관.
 - 2026-12-26 1.2.1: 업데이트를 확인할 때 지금 커밋을 먼저 물어, 올린 버전이 바로 보이게 함.
 - 2026-12-26 1.3.0: 수능에 통합사회(문제 유형 96개, 시뮬레이터 4개, 25문항 모의고사). 흥미에 전기와 반도체(노트 16개, 문제 유형 97개, 시뮬레이터 13개: 회로 실험대, 논리 회로 실험대, 8비트 컴퓨터 등). 대학 수학에 편미분방정식, 카오스와 프랙탈, 군론과 대칭(노트 3개, 문제 유형 33개, 시뮬레이터 11개). 모두 문제 유형 555개, 노트 44개, 시뮬레이터 80개.
+- 2026-12-27 1.4.0: 흥미에 양자와 입자(노트 15개, 문제 유형 143개, 시뮬레이터 16개: 블로흐 구, 파인먼 도형 그리기, 무게 그림, 쿼크로 강입자 만들기, 거품 상자, 질량 봉우리 등). 검사 도구가 화살표 뒤에 빈칸이 빠진 식을 찾음. 분수가 위아래 줄에 이어져도 맞닿지 않게 줄 사이를 벌림. 모두 문제 유형 698개, 노트 59개, 시뮬레이터 96개.
+- 2026-12-27 1.5.0: 흥미 공부를 개념 순서대로 배치함. 첫 화면이 배우는 순서(바탕 27개 단원, 갈래 둘에 16개씩)가 되고 과목별 보기는 그대로 둠. 목표 고르기, 단원마다 먼저 볼 단원과 쓰이는 곳, 다음 단원 단추, 이미 아는 단원 표시. 시뮬레이터 목록도 같은 순서. 뒤에 배울 말을 앞에서 쓰던 노트를 고치고 비어 있던 설명(축전기, 임피던스, 데시벨, 스핀의 두 상태, 이진수 등)을 채움. 검사 도구가 순서를 확인함.

@@ -1,12 +1,12 @@
 // 문제 속 그림: SVG 문자열을 만듭니다. 색은 CSS 변수(currentColor)를 따라 밝은/어두운 화면과 인쇄에 모두 맞습니다.
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const f2 = x => (Math.round(x * 100) / 100).toString();
-/** 라벨: 라틴 글자는 기울임, 한글·숫자는 바로 세움. _1 과 _{out} 은 아래첨자, ^2 는 위첨자 */
+/** 라벨: 라틴 글자는 기울임, 한글·숫자는 바로 세움. _1 과 _{out} 은 아래첨자, ^2 ^+ ^{++} 는 위첨자 */
 function label(s) {
-  return esc(s).replace(/([A-Za-z]*Ω|[A-Za-z]+)|_(\w|\{[^}]*\})|\^(\w)|([^A-Za-z_^Ω]+)/g, (m, a, sub, sup, r) => {
+  return esc(s).replace(/([A-Za-z]*Ω|[A-Za-z]+)|_(\w|\{[^}]*\})|\^(\w|[+*-]|\{[^}]*\})|([^A-Za-z_^Ω]+)/g, (m, a, sub, sup, r) => {
     if (a) return a === a.toUpperCase() && a.length === 1 && /[A-Z]/.test(a) ? `<tspan class="fr">${a}</tspan>` : /^(sin|cos|tan|log|NaOH|HCl|km|cm|mm|kg|mol|mL|nm|DNA|RNA|mRNA|N|J|W|V|m|s|g|Pa|ppm|CO|Hz|kJ|MW|eV|nF|pF|F|mF|mH|H|mA|A|mV|kV|mW|MHz|GHz|dB|LED|NMOS|PMOS|VDD|GND|CLK|MUX|EN|ROM|RAM|ALU|BL|WL|IC)$|Ω$/.test(a) ? `<tspan class="fr">${a}</tspan>` : `<tspan class="fi">${a}</tspan>`;
     if (sub) return `<tspan class="fs" dy="3">${sub.replace(/[{}]/g, '')}</tspan><tspan dy="-3">&#8203;</tspan>`;
-    if (sup) return `<tspan class="fs" dy="-5">${sup}</tspan><tspan dy="5">&#8203;</tspan>`;
+    if (sup) return `<tspan class="fs" dy="-5">${sup.replace(/[{}]/g, '').replace(/-/g, '−')}</tspan><tspan dy="5">&#8203;</tspan>`;
     return r;
   });
 }

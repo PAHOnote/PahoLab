@@ -1,0 +1,3 @@
+// 양자와 입자: 브라켓에서 표준모형까지. 단원마다 파일 하나, 개념 노트는 notes*.js
+import ket from './ket.js'; import delta from './delta.js'; import spin from './spin.js'; import path from './path.js'; import field from './field.js'; import rela from './rel.js'; import fey from './fey.js'; import lie from './lie.js'; import su3 from './su3.js'; import acc from './acc.js'; import kin from './kin.js'; import iso from './iso.js'; import quark from './quark.js'; import color from './color.js'; import sm from './sm.js'; import notes1 from './notes1.js'; import notes2 from './notes2.js';
+export default function (lab) { for (const f of [ket, delta, spin, path, field, rela, fey, lie, su3, acc, kin, iso, quark, color, sm, notes1, notes2]) f(lab); }

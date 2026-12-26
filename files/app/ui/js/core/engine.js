@@ -25,21 +25,21 @@ export const SUBJECTS = [
       { id: 'h2', name: '통합사회2', units: [{ id: 'h2-right', name: '인권 보장과 헌법' }, { id: 'h2-just', name: '사회정의와 불평등' }, { id: 'h2-mkt', name: '시장경제와 지속가능발전' }, { id: 'h2-peace', name: '세계화와 평화' }, { id: 'h2-fut', name: '미래와 지속가능한 삶' }] },
     ],
   },
-  // 흥미 공부: 물리학과에서 배우는 순서를 따랐습니다
+  // 흥미 공부. 과목 안에서도 앞의 것이 뒤의 것에 쓰이게 놓았습니다. 과목을 넘나드는 배우는 순서는 path.js 에 있습니다
   {
     id: 'umath', name: '대학 수학', ink: 'ochre', space: 'fun', courses: [
       { id: 'la', name: '선형대수', units: [{ id: 'la-map', name: '행렬과 선형변환' }, { id: 'la-sys', name: '연립방정식과 계수' }, { id: 'la-det', name: '행렬식과 역행렬' }, { id: 'la-vec', name: '벡터공간과 직교' }, { id: 'la-eig', name: '고윳값과 대각화' }] },
       { id: 'uc', name: '미적분학', units: [{ id: 'uc-diff', name: '초월함수의 미분' }, { id: 'uc-int', name: '적분 기법과 이상적분' }, { id: 'uc-ser', name: '급수와 테일러 전개' }, { id: 'uc-mul', name: '다변수 미적분' }, { id: 'uc-vec', name: '벡터 해석' }] },
-      { id: 'de', name: '미분방정식', units: [{ id: 'de-1', name: '1계 미분방정식' }, { id: 'de-2', name: '2계 상수계수 방정식' }, { id: 'de-pde', name: '편미분방정식' }] },
       { id: 'mm', name: '수리물리', units: [{ id: 'mm-cpx', name: '복소수와 오일러 공식' }, { id: 'mm-four', name: '푸리에 급수' }] },
+      { id: 'de', name: '미분방정식', units: [{ id: 'de-1', name: '1계 미분방정식' }, { id: 'de-2', name: '2계 상수계수 방정식' }, { id: 'de-pde', name: '편미분방정식' }] },
       { id: 'mx', name: '더 넓은 수학', units: [{ id: 'mx-chaos', name: '카오스와 프랙탈' }, { id: 'mx-group', name: '군론과 대칭' }] },
     ],
   },
   {
     id: 'uphys', name: '대학 물리', ink: 'violet', space: 'fun', courses: [
-      { id: 'gp', name: '일반물리학', units: [{ id: 'gp-mech', name: '역학' }, { id: 'gp-rot', name: '회전 운동' }, { id: 'gp-grav', name: '중력과 궤도' }, { id: 'gp-wave', name: '진동과 파동' }, { id: 'gp-therm', name: '열역학' }, { id: 'gp-em', name: '전자기학' }] },
-      { id: 'mp', name: '현대물리', units: [{ id: 'mp-rel', name: '특수 상대론' }, { id: 'mp-qm', name: '양자역학 입문' }, { id: 'mp-stat', name: '통계역학 맛보기' }] },
+      { id: 'gp', name: '일반물리학', units: [{ id: 'gp-mech', name: '역학' }, { id: 'gp-rot', name: '회전 운동' }, { id: 'gp-grav', name: '중력과 궤도' }, { id: 'gp-wave', name: '진동과 파동' }, { id: 'gp-em', name: '전자기학' }, { id: 'gp-therm', name: '열역학' }] },
       { id: 'cm', name: '고전역학', units: [{ id: 'cm-osc', name: '감쇠 진동과 공명' }, { id: 'cm-lag', name: '라그랑주 역학' }] },
+      { id: 'mp', name: '현대물리', units: [{ id: 'mp-rel', name: '특수 상대론' }, { id: 'mp-qm', name: '양자역학 입문' }, { id: 'mp-stat', name: '통계역학 맛보기' }] },
     ],
   },
   {
@@ -49,6 +49,15 @@ export const SUBJECTS = [
       { id: 'el', name: '전자 회로', units: [{ id: 'el-dio', name: '다이오드 회로' }, { id: 'el-amp', name: '트랜지스터 증폭기' }, { id: 'el-op', name: '연산 증폭기' }] },
       { id: 'dg', name: '디지털과 컴퓨터', units: [{ id: 'dg-log', name: '논리 회로' }, { id: 'dg-seq', name: '순차 회로' }, { id: 'dg-cpu', name: '컴퓨터 구조' }] },
       { id: 'ic', name: '반도체 만들기', units: [{ id: 'ic-cmos', name: 'CMOS 회로' }, { id: 'ic-fab', name: '공정과 수율' }] },
+    ],
+  },
+  {
+    id: 'upart', name: '양자와 입자', ink: 'rose', space: 'fun', courses: [
+      { id: 'qa', name: '양자역학의 언어', units: [{ id: 'qa-ket', name: '브라켓과 연산자' }, { id: 'qa-delta', name: '델타함수와 위치·운동량' }, { id: 'qa-spin', name: '스핀과 각운동량' }] },
+      { id: 'qe', name: '양자전기역학', units: [{ id: 'qe-path', name: '경로적분' }, { id: 'qe-field', name: '입자의 생성과 소멸' }, { id: 'qe-rel', name: '상대론적 방정식과 반입자' }, { id: 'qe-fey', name: '파인먼 도형과 QED' }] },
+      { id: 'pp', name: '입자를 만들고 재기', units: [{ id: 'pp-acc', name: '입자가속기' }, { id: 'pp-kin', name: '충돌과 붕괴의 계산' }] },
+      { id: 'qg', name: '대칭과 쿼크', units: [{ id: 'qg-lie', name: '행렬군과 리대수' }, { id: 'pp-iso', name: '아이소스핀과 기묘도' }, { id: 'qg-su3', name: 'SU(3)와 표현' }, { id: 'pp-quark', name: '쿼크모형' }] },
+      { id: 'ps', name: '표준모형', units: [{ id: 'pp-color', name: '색과 무거운 쿼크' }, { id: 'pp-sm', name: '약력과 표준모형' }] },
     ],
   },
 ];

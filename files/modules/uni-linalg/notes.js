@@ -67,7 +67,7 @@ export default function (lab) {
       { h: '역행렬' },
       { eq: s`\begin{pmatrix}a&b\\c&d\end{pmatrix}^{-1}=\frac{1}{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}` },
       s`큰 행렬은 $[A\,|\,E]$를 나란히 적고, 왼쪽이 $E$가 될 때까지 행 연산을 해요. 그러면 오른쪽이 $A^{-1}$이 돼요. $A$를 $E$로 되돌리는 움직임을 $E$에도 똑같이 적용했으니까요.`,
-      { ex: s`$\begin{pmatrix}2-k&3\\1&4-k\end{pmatrix}$의 역행렬이 없는 $k$를 모두 구해 보세요.`, a: [s`$(2-k)(4-k)-3=0$, 곧 $k^2-6k+5=0$이에요.`, s`$k=1$ 또는 $k=5$예요.`, s`이 두 수는 행렬 $\begin{pmatrix}2&3\\1&4\end{pmatrix}$의 **고윳값**이에요. 마지막 단원에서 다시 만나요.`] },
+      { ex: s`$\begin{pmatrix}2-k&3\\1&4-k\end{pmatrix}$의 역행렬이 없는 $k$를 모두 구해 보세요.`, a: [s`$(2-k)(4-k)-3=0$, 곧 $k^2-6k+5=0$이에요.`, s`$k=1$ 또는 $k=5$예요.`, s`이 두 수는 행렬 $\begin{pmatrix}2&3\\1&4\end{pmatrix}$의 **고윳값**이에요. ‘고윳값과 대각화’에서 다시 만나요.`] },
     ],
   });
 
