@@ -5,7 +5,7 @@ const run = async (gens, form) => { await w.evaluate(async ([g, f]) => { const m
 const type = async t => { const i = w.locator('.numbox input'); await i.click(); await i.fill(''); await i.type(String(t)); };
 const put = async (p, good) => { if (p.kind === 'choice') await w.keyboard.press(String((good ? p.answer : (p.answer + 1) % 5) + 1)); else if (p.kind === 'num') await type(good ? +p.answer.toPrecision(Math.max(4, p.digits || 3)) : p.answer * 1.7 + 1); else for (const c of String(good ? p.answer : p.answer + 1)) await w.keyboard.press(c); await w.keyboard.press('Enter'); await w.waitForTimeout(450); };
 // 1. 처음은 수능 공간, 메뉴
-ok((await nav()).join() === '오늘,문제 풀기,모의고사,오답 복습,시뮬레이터,기록과 통계,AI 튜터,기능 추가,설정', '수능 메뉴 ' + (await nav()).join()); ok(!(await txt()).includes('선형대수'), '수능 첫 화면에 대학 과목 없음');
+ok((await nav()).join() === '오늘,문제 풀기,모의고사,오답 복습,영어 단어,인강과 시간,시뮬레이터,기록과 통계,AI 튜터,기능 추가,설정', '수능 메뉴 ' + (await nav()).join()); ok(!(await txt()).includes('선형대수'), '수능 첫 화면에 대학 과목 없음');
 await go('practice'); ok(!(await txt()).includes('대학 수학'), '수능 문제 고르기에 대학 과목 없음'); await go('sims'); ok(!(await txt()).includes('시공간 도표') && (await txt()).includes('무작위 실험실'), '수능 시뮬레이터 목록');
 // 2. 수능에서 세 문제: 맞음, 틀림, 틀림
 let L = await run(['al.trig.coslaw', 'st.prob.balls', 'ca.int.area'], 'c'); for (const [i, g] of [[0, 1], [1, 0], [2, 0]]) { await put(L[i], g); await w.keyboard.press('Enter'); await w.waitForTimeout(250); } const ex0 = await st(async () => { const s = window.__app.lab.store; return JSON.stringify([s.attempts('exam').length, s.cards('exam').length, s.weakTypes(5, 'exam'), s.mastery('al-trig'), s.mastery('st-prob')]); });

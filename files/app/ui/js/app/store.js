@@ -1,14 +1,14 @@
 // 기록 저장소: 설정, 풀이 기록, 복습 카드, 공부 시간. 파일은 data 폴더에 사람이 읽을 수 있는 글로 저장합니다.
 // 수능(exam)과 흥미 공부(fun)는 같은 파일에 쌓이지만, 과목으로 구별해서 따로 집계합니다.
 import { SUBJECTS, SPACES, inSpace, spaceOf } from '../core/engine.js';
-const H = window.host; export const S = { settings: {}, attempts: [], cards: [], time: {}, units: null, gens: null };
+const H = window.host; export const S = { settings: {}, attempts: [], cards: [], time: {}, units: null, gens: null, logs: [] };
 export const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const addDays = (s, n) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return day(d); };
 export const daysTo = s => Math.round((new Date(s + 'T00:00:00') - new Date(day() + 'T00:00:00')) / 864e5);
-const DEF = { theme: 'system', space: 'exam', examName: '2028 수능', examDate: '2027-11-18', count: 10, level: 0, form: '', fun: { count: 5, level: 0, form: '', view: 'path', goal: '' }, read: {}, ai: { provider: 'groq', model: { groq: 'openai/gpt-oss-120b', anthropic: 'claude-sonnet-5-6' }, base: '' }, off: [], update: { auto: true } };
+const DEF = { theme: 'system', space: 'exam', examName: '2028 수능', examDate: '2027-11-18', count: 10, level: 0, form: '', fun: { count: 5, level: 0, form: '', view: 'path', goal: '' }, read: {}, ai: { provider: 'groq', model: { groq: 'openai/gpt-oss-120b', anthropic: 'claude-sonnet-5-6' }, base: '' }, off: [], update: { auto: true }, backup: { dir: '' } };
 const parse = (t, d) => { try { return t ? JSON.parse(t) : d; } catch { return d; } };
 export async function load() {
-  const s = parse(await H.read('settings.json'), {}); S.settings = { ...DEF, ...s, fun: { ...DEF.fun, ...(s.fun || {}) }, read: { ...(s.read || {}) }, ai: { ...DEF.ai, ...(s.ai || {}), model: { ...DEF.ai.model, ...(s.ai?.model || {}) } }, update: { ...DEF.update, ...(s.update || {}) } }; if (!SPACES[S.settings.space]) S.settings.space = 'exam'; S.cards = parse(await H.read('review.json'), []); S.time = parse(await H.read('time.json'), {});
+  const s = parse(await H.read('settings.json'), {}); S.settings = { ...DEF, ...s, fun: { ...DEF.fun, ...(s.fun || {}) }, read: { ...(s.read || {}) }, ai: { ...DEF.ai, ...(s.ai || {}), model: { ...DEF.ai.model, ...(s.ai?.model || {}) } }, update: { ...DEF.update, ...(s.update || {}) }, backup: { ...DEF.backup, ...(s.backup || {}) } }; if (!SPACES[S.settings.space]) S.settings.space = 'exam'; S.cards = parse(await H.read('review.json'), []); S.time = parse(await H.read('time.json'), {});
   S.attempts = ((await H.read('attempts.jsonl')) || '').split('\n').filter(Boolean).map(l => parse(l, null)).filter(Boolean);
 }
 export const saveSettings = () => H.write('settings.json', JSON.stringify(S.settings, null, 1));
@@ -57,6 +57,7 @@ export async function writeLog(sp) {
   if (!sp) { const t = await writeLog(space()); const o = space() === 'exam' ? 'fun' : 'exam'; if (attempts(o).length) await writeLog(o); return t; } const fun = sp === 'fun';
   const A = attempts(sp).filter(real), L = [], uName = u => S.units?.get(u)?.name || u, all = stat(A), wk = stat(A.filter(a => new Date(a.t) > Date.now() - 7 * 864e5)), C = cards(sp); const LV = { 1: '기본', 2: '표준', 3: '심화' };
   L.push(fun ? '# PahoLab 흥미 공부 기록' : '# PahoLab 학습기록 (수능)', '', `이 파일은 PahoLab이 자동으로 고쳐 씁니다. Claude가 읽고 이어서 도울 수 있게 정리한 것입니다. ${fun ? '대학 수학과 물리, 전기와 반도체, 양자와 입자처럼 흥미로 하는 공부만 담았고, 수능 기록은 `학습기록.md`에 있습니다.' : '수능 공부만 담았고, 흥미로 하는 공부는 `흥미공부기록.md`에 있습니다.'} 원본은 \`../attempts.jsonl\`, 복습 목록은 \`../review.json\`, 공부 시간은 \`../time.json\`에 있습니다.`, '', `갱신: ${new Date().toLocaleString('ko-KR')}`, '', '## 요약', `- 전체 ${all.n}문제, 정답률 ${pc(all.rate)}`, `- 최근 7일 ${wk.n}문제, 정답률 ${pc(wk.rate)}`, `- 오늘 복습할 문제 ${due(sp).length}개, 복습 목록 전체 ${C.length}개`); if (!fun) L.push(`- ${S.settings.examName}까지 ${daysTo(S.settings.examDate)}일`); else { const rd = Object.entries(S.settings.read); L.push(`- 배운 단원 ${rd.length}개${rd.length ? ': ' + rd.map(([u, d]) => `${uName(u)}(${d})`).join(', ') : ''}`, '- 배우는 순서와 먼저 볼 단원은 프로그램 폴더의 `app/ui/js/core/path.js`에 있습니다'); }
+  for (const f of S.logs) try { const x = f(sp); if (x?.length) L.push('', ...x); } catch (e) { H.logError('기록 덧붙이기: ' + e.stack); }
   L.push('', '## 최근 7일 동안 프로그램에서 보낸 시간', '| 날짜 | 수능 | 흥미 공부 |', '|---|---|---|'); for (let i = 0; i < 7; i++) { const d = addDays(day(), -i), t = S.time[d] || {}; if (t.exam || t.fun) L.push(`| ${d} | ${mins(t.exam || 0)} | ${mins(t.fun || 0)} |`); }
   L.push('', '## 단원별 (최근 20문제 기준)', '| 과목 | 단원 | 문제 수 | 정답률 | 평균 시간 | 숙련도(0~5) |', '|---|---|---|---|---|---|');
   for (const s of inSpace(sp)) for (const c of s.courses) for (const u of c.units) { const l = recent(a => a.u === u.id), t = stat(l); if (l.length) L.push(`| ${s.name} | ${c.name} ${u.name} | ${t.n} | ${pc(t.rate)} | ${Math.round(t.ms / 1000)}초 | ${mastery(u.id).lv} |`); }

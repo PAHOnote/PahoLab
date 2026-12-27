@@ -15,7 +15,7 @@ export function scan(files) {
   const local = path.join(ROOT, 'CLAUDE.local.md'), mine = fs.existsSync(local) ? (/^숨길 말:\s*(.+)$/m.exec(fs.readFileSync(local, 'utf8'))?.[1] || '').split(/\s+/).filter(Boolean).map(x => new RegExp(x.replace(/^\/|\/$/g, ''))) : [];
   const BAD = [/[A-Z]:\\+Users\\+(?![<(])[\w.-]+/i, /sk-ant-[\w-]{20,}/, /gsk_\w{20,}/, /AIza[\w-]{30,}/, /sk-(?:proj-)?\w{32,}/, /gh[pousr]_\w{30,}|github_pat_\w{30,}/, new RegExp('-----BEGIN [A-Z ]*PRIVATE' + ' KEY'), /[\w.+-]+@(?:gmail|naver|daum|kakao|hanmail|outlook)\.\w+/i, ...mine], found = [];
   const repo = JSON.parse(fs.readFileSync(path.join(ROOT, 'app', 'source.json'), 'utf8')).repo; // 저장소 주소는 어차피 공개라 빼고 봅니다
-  for (const [n, b] of files) { if (/(^|\/)(keys|settings|attempts|review|time|window)\.jsonl?$/i.test(n) || /\.pem$/i.test(n)) found.push(`${n}: 넣으면 안 되는 파일`); if (/\.(js|mjs|json|md|txt|bat|ps1|html|css)$/i.test(n)) { const t = b.toString('utf8').split(repo || '\0').join('(저장소)'); for (const r of BAD) { const m = r.exec(t); if (m) found.push(`${n}: ${t.slice(Math.max(0, m.index - 30), m.index + 50).replace(/\s+/g, ' ')}`); } } }
+  for (const [n, b] of files) { if (/(^|\/)(keys|settings|attempts|review|time|window|words|study)\.jsonl?$/i.test(n) || /\.pem$/i.test(n)) found.push(`${n}: 넣으면 안 되는 파일`); if (/\.(js|mjs|json|md|txt|bat|ps1|html|css)$/i.test(n)) { const t = b.toString('utf8').split(repo || '\0').join('(저장소)'); for (const r of BAD) { const m = r.exec(t); if (m) found.push(`${n}: ${t.slice(Math.max(0, m.index - 30), m.index + 50).replace(/\s+/g, ' ')}`); } } }
   return found;
 }
 /** zip 만들기 (한글 파일 이름은 UTF-8 표시를 붙입니다) */

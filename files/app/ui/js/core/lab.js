@@ -13,6 +13,12 @@ export function createLab(reg = new Registry()) {
   return {
     api: 2, reg, M, SUBJECTS, sig, ...M, F, Fig, PlaneFig, px, num: numChoices, txt: textChoices, bogi, makeProblem, s: String.raw,
     gen: g => reg.gen(g), sim: x => reg.sim(x), page: x => reg.page(x), unit: u => reg.unit(u), note: n => reg.note(n), subject: s => reg.subject(s),
+    /** 수능 '오늘' 화면의 할 일: f(app) → { t: 제목, d: 설명, b: 단추, on: 할 일, first?: 맨 위로 } 또는 null */
+    today: f => reg.today.push(f),
+    /** 기록 파일(학습기록.md)에 덧붙일 줄: f(공간) → ['## 제목', …] 또는 null */
+    logs: f => reg.logs.push(f),
+    /** '가져오기' 폴더의 기록 받기: take('종류', async (자료, app) => '알림 글') */
+    take: (kind, f) => reg.takes.set(kind, f),
     /** 표현식 표시용: 소수점 확률 → $0.1587$ */
     prob: x => ({ v: x, t: x.toFixed(4) }),
   };

@@ -1,4 +1,4 @@
-// 일반물리학 문제 3: 전자기학
+// 일반물리학 문제 3: 전기와 자기
 import tools, * as X from '../_uni/tools.js';
 export default function (lab) {
   const { gen, F, s, q, Q, T, range } = lab, { u, ap, aq, val, int, say, bq, near, rel } = tools(lab), { rk4, simpson } = X;

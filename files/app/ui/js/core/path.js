@@ -1,5 +1,6 @@
 // 흥미 공부를 배우는 순서. 앞에서 배운 것만으로 다음 단원을 읽을 수 있게 놓았습니다.
 // 단원마다 '단원 id': ['한 줄 소개', { '먼저 볼 단원 id': '왜 먼저인지' }] 를 적습니다.
+//   꼭 필요하지는 않지만 알면 더 잘 읽히는 단원은 셋째 칸에 따로 적습니다: ['한 줄 소개', { 꼭 필요한 단원 }, { 알면 좋은 단원 }]. 목표를 고르면 셋째 칸의 단원은 따라오지 않습니다.
 //   먼저 볼 단원은 반드시 앞에 있어야 합니다 (tools/check.mjs 가 확인). 단원의 이름과 과목은 engine.js 의 SUBJECTS 에 있습니다.
 // 모듈이 새로 넣은 단원은 lab.unit({ …, need: { 'qa-ket': '까닭' }, line: '한 줄 소개' }) 로 자리를 정합니다. 안 적으면 맨 뒤에 놓입니다.
 import { inSpace } from './engine.js';
@@ -43,6 +44,11 @@ export const STEPS = [
     'gp-em': ['전하와 전류가 둘레의 공간을 바꿔요', { 'uc-vec': '가우스 법칙이 겉으로 나간 양을 재는 일이에요', 'gp-wave': '빛이 전자기장의 파동이에요', 'cm-osc': '코일과 축전기가 용수철처럼 흔들려요' }],
     'de-pde': ['퍼지고 출렁이는 모습을 풀어요', { 'uc-mul': '이웃과의 차이가 두 번 편미분한 값이에요', 'de-2': '변수를 나누면 2계 방정식이 나와요', 'mm-four': '나눠서 푼 답을 푸리에 급수로 모아요' }],
   } },
+  { id: 'maxwell', road: '', name: '전기와 자기를 네 줄로', why: '흩어져 있던 법칙이 방정식 네 개로 모이고, 거기서 빛이 나와요.', units: {
+    'em-pot': ['전하가 어디 있는지 몰라도 전기장을 찾아요', { 'gp-em': '가우스 법칙과 전위를 이어서 써요', 'de-pde': '전하가 없는 곳의 전위가 라플라스 방정식의 답이에요' }],
+    'em-max': ['법칙 네 개를 한 점에서의 말로 모아요', { 'uc-vec': '적분으로 쓴 법칙을 발산과 회전으로 바꿔요', 'em-pot': '전기장이 솟는 곳이 전하라는 말을 이어서 써요' }],
+    'em-wave': ['네 방정식에서 빛이 튀어나와요', { 'em-max': '전하가 없는 곳에서 네 식을 맞물려요', 'de-pde': '맞물려 나온 식이 파동방정식이에요', 'mm-cpx': '두 방향의 박자를 복소수로 적어요' }],
+  } },
   { id: 'act', road: '', name: '작용과 혼돈', why: '힘 대신 에너지로 역학을 다시 쓰고, 맞힐 수 없는 운동도 만나요.', units: {
     'cm-lag': ['힘 대신 에너지로 운동을 찾아요', { 'uc-mul': '라그랑지언을 위치와 속도로 편미분해요', 'gp-grav': '유효 퍼텐셜로 궤도를 다시 봐요' }],
     'mx-chaos': ['규칙은 분명한데 맞힐 수가 없어요', { 'de-1': '평형점이 안정한지 보는 눈을 이어서 써요', 'la-eig': '고정점 둘레의 흐름을 고윳값으로 가려요', 'mm-cpx': '만델브로 집합은 복소수를 되풀이한 거예요' }],
@@ -50,6 +56,9 @@ export const STEPS = [
   { id: 'mod', road: '', name: '시공간과 양자', why: '아주 빠른 것과 아주 작은 것 앞에서는 지금까지의 규칙이 바뀌어요.', units: {
     'mp-rel': ['빛의 속력이 누구에게나 같으면 시간이 달라져요', { 'gp-mech': '에너지와 운동량을 새로 정해요', 'uc-ser': '느릴 때 앞의 역학이 되는지 펼쳐서 확인해요' }],
     'mp-qm': ['입자를 파동함수로 적고 확률을 구해요', { 'gp-wave': '상자 속의 입자가 정상파예요', 'de-2': '슈뢰딩거 방정식이 2계 방정식이에요', 'la-eig': '나올 수 있는 에너지가 고윳값이에요', 'mm-four': '불확정성은 물결을 나누는 이야기예요' }],
+    'mp-hyd': ['원자 하나를 처음부터 끝까지 풀어요', { 'mp-qm': '상자 대신 원자핵이 끄는 힘을 넣어요', 'de-pde': '거리와 방향을 따로 떼어서 풀어요', 'gp-rot': '각운동량이 오비탈의 모양을 정해요', 'em-wave': '흔들리는 전하가 빛을 내요' }],
+    'mp-atom': ['전자를 하나씩 채워 주기율표를 만들어요', { 'mp-hyd': '수소의 오비탈이 전자가 앉을 자리예요', 'gp-em': '안쪽 전자가 핵을 가리는 정도를 가우스 법칙으로 봐요' }],
+    'em-gauge': ['전자기장을 위상의 말로 다시 써요', { 'em-max': '네 방정식을 퍼텐셜로 줄여 써요', 'cm-lag': '전하의 라그랑지언에 퍼텐셜이 들어가요', 'mp-rel': '전기장과 자기장이 보는 사람에 따라 섞여요', 'mp-qm': '파동함수의 위상이 퍼텐셜을 불러와요' }],
   } },
   { id: 'stat', road: '', name: '수많은 알갱이', why: '하나하나를 몰라도 전체가 어떻게 될지는 알 수 있어요.', units: {
     'gp-therm': ['열과 일을 셈하고, 되돌릴 수 없는 까닭을 봐요', { 'gp-mech': '온도가 분자의 평균 운동 에너지예요', 'uc-int': '기체가 한 일이 그래프의 넓이예요' }],
@@ -59,13 +68,13 @@ export const STEPS = [
   { id: 'ket', road: 'part', name: '양자역학의 언어', why: '파동함수를 벡터와 연산자로 다시 써요. 여기부터는 모두 이 말로 이야기해요.', units: {
     'qa-ket': ['상태는 벡터, 물음은 연산자예요', { 'mp-qm': '파동함수를 더 넓은 말로 옮겨요', 'la-eig': '재서 나오는 값이 고윳값이에요', 'mm-cpx': '확률 진폭이 복소수예요' }],
     'qa-delta': ['이어진 눈금으로 상태를 읽어요', { 'qa-ket': '끼워 넣는 1이 합에서 적분으로 바뀌어요', 'mm-cpx': '코시의 적분이 복소평면을 한 바퀴 돌아요' }],
-    'qa-spin': ['답이 둘뿐인 물음을 끝까지 파고들어요', { 'qa-ket': '두 칸짜리 켓과 2×2 연산자면 돼요', 'gp-rot': '각운동량이 띄엄띄엄해져요' }],
+    'qa-spin': ['답이 둘뿐인 물음을 끝까지 파고들어요', { 'qa-ket': '두 칸짜리 켓과 2×2 연산자면 돼요', 'gp-rot': '각운동량이 띄엄띄엄해져요' }, { 'mp-hyd': '수소에서 만난 각운동량의 사다리를 까닭부터 밝혀요' }],
   } },
   { id: 'qed', road: 'part', name: '빛과 전자', why: '입자가 태어나고 사라지는 세상을 그림으로 그리고 셈해요.', units: {
     'qe-path': ['모든 길의 화살표를 더해요', { 'cm-lag': '화살표의 방향을 작용이 정해요', 'qa-delta': '한 곳에서 다른 곳으로 갈 진폭을 구해요' }],
     'qe-field': ['입자를 만들고 없애요', { 'qa-ket': '만들고 없애는 일이 연산자예요', 'cm-osc': '장을 나누면 진동자가 모여 있어요', 'mp-stat': '광자는 모이고 전자는 피해요' }],
     'qe-rel': ['상대론을 지키면 반입자가 나와요', { 'mp-rel': '에너지와 운동량의 관계에서 출발해요', 'qa-spin': '디랙의 행렬 속에 스핀이 들어 있어요', 'de-pde': '파동방정식에 질량을 더해요' }],
-    'qe-fey': ['빛과 전자의 일을 그림으로 셈해요', { 'qe-path': '일어날 수 있는 그림을 모두 더해요', 'qe-field': '꼭짓점마다 만들고 없애요', 'qe-rel': '거꾸로 가는 선이 반입자예요' }],
+    'qe-fey': ['빛과 전자의 일을 그림으로 셈해요', { 'qe-path': '일어날 수 있는 그림을 모두 더해요', 'qe-field': '꼭짓점마다 만들고 없애요', 'qe-rel': '거꾸로 가는 선이 반입자예요', 'em-gauge': '위상을 곳마다 바꿔도 되게 하면 빛이 나와요' }],
   } },
   { id: 'exp', road: 'part', name: '입자를 만들고 재기', why: '새 입자를 어떻게 만들고, 무엇을 보고 알아내는지부터 봐요.', units: {
     'pp-acc': ['전기로 밀고 자석으로 돌려요', { 'gp-em': '자기장 속에서 전하가 원을 돌아요', 'mp-rel': '빛의 속력에 가까워지면 박자가 어긋나요' }],
@@ -90,7 +99,7 @@ export const STEPS = [
     'ec-fil': ['진동수마다 다르게 지나가게 해요', { 'ec-ac': '저항 대신 임피던스로 전압을 나눠요', 'mm-four': '신호를 사인파로 나눠 하나씩 봐요' }],
   } },
   { id: 'semi', road: 'elec', name: '반도체 속의 전자', why: '양자역학과 통계역학이 손에 잡히는 물건이 돼요.', units: {
-    'sd-band': ['전자가 가질 수 있는 에너지를 봐요', { 'mp-qm': '원자의 준위가 모여 띠가 돼요', 'mp-stat': '띠를 채우는 정도가 페르미 분포예요' }],
+    'sd-band': ['전자가 가질 수 있는 에너지를 봐요', { 'mp-qm': '전자의 에너지는 정해진 값만 돼요', 'mp-stat': '띠를 채우는 정도가 페르미 분포예요' }, { 'mp-atom': '원자의 준위가 모여 띠가 되고, 바깥 전자 넷이 이웃과 짝을 지어요' }],
     'sd-tran': ['전자가 끌려가고 퍼져요', { 'sd-band': '움직이는 것이 전자와 양공이에요', 'gp-em': '홀 효과는 자기장이 미는 힘이에요' }],
     'sd-pn': ['경계선 하나가 전류를 한쪽으로만 보내요', { 'sd-tran': '확산과 드리프트가 비기는 곳이에요', 'gp-em': '남은 이온이 전기장을 만들어요' }],
     'sd-mos': ['전압으로 전자의 길을 여닫아요', { 'sd-pn': '길이 없을 때는 PN 접합이 막아요', 'gp-em': '게이트와 채널이 축전기예요' }],
@@ -127,7 +136,7 @@ const toNeed = n => (Array.isArray(n) ? Object.fromEntries(n.map(x => [x, ''])) 
  *  단원: { id, name, no, line, need: [{ id, why }], step, road, s: 과목, c: 묶음 } */
 export function pathOf(reg, goal = '') {
   const info = new Map(); for (const s of inSpace('fun')) for (const c of s.courses) for (const u of c.units) if (reg.notes.has(u.id) || reg.byUnit(u.id).length) info.set(u.id, { ...reg.units.get(u.id), id: u.id, name: u.name, s, c });
-  const roads = ROADS.map(r => ({ ...r })), steps = STEPS.map(t => ({ ...t, units: Object.entries(t.units).filter(([id]) => info.has(id)).map(([id, [line, need]]) => ({ ...info.get(id), line, need: toNeed(need) })) })), placed = new Map(steps.flatMap(t => t.units.map(u => [u.id, t])));
+  const roads = ROADS.map(r => ({ ...r })), steps = STEPS.map(t => ({ ...t, units: Object.entries(t.units).filter(([id]) => info.has(id)).map(([id, [line, need, soft]]) => ({ ...info.get(id), line, need: toNeed(need), soft: toNeed(soft) })) })), placed = new Map(steps.flatMap(t => t.units.map(u => [u.id, t])));
   // 모듈이 넣은 단원: 먼저 볼 단원을 적었으면 그 바로 뒤에, 아니면 과목 이름을 단 새 갈래에
   let rest = [...info.values()].filter(u => !placed.has(u.id)).map(u => ({ ...u, line: u.line || '', need: toNeed(u.need) })); for (const u of rest) for (const k in u.need) if (!info.has(k)) delete u.need[k];
   while (rest.length) {
@@ -138,7 +147,7 @@ export function pathOf(reg, goal = '') {
   const all = new Map(steps.flatMap(t => t.units.map(u => [u.id, u]))), g = GOALS.find(x => x.id === goal), to = g ? g.to : all.has(goal) ? [goal] : null; let keep = null;
   if (to) { keep = new Set(); const go = id => { if (keep.has(id) || !all.has(id)) return; keep.add(id); Object.keys(all.get(id).need).forEach(go); }; to.forEach(go); }
   const list = [], order = roads.map(r => r.id); steps.sort((a, b) => order.indexOf(a.road) - order.indexOf(b.road)); let no = 0;
-  const out = steps.map(t => ({ ...t, units: t.units.filter(u => !keep || keep.has(u.id)) })).filter(t => t.units.length); for (const t of out) { t.no = ++no; t.units = t.units.map(u => { const x = { ...u, no: list.length + 1, step: t, road: t.road, need: Object.entries(u.need).filter(([k]) => all.has(k)).map(([id, why]) => ({ id, why })) }; list.push(x); return x; }); }
+  const out = steps.map(t => ({ ...t, units: t.units.filter(u => !keep || keep.has(u.id)) })).filter(t => t.units.length); for (const t of out) { t.no = ++no; t.units = t.units.map(u => { const x = { ...u, no: list.length + 1, step: t, road: t.road, need: [...Object.entries(u.need), ...Object.entries(u.soft || {}).filter(([k]) => !keep || keep.has(k))].filter(([k]) => all.has(k)).map(([id, why]) => ({ id, why })) }; list.push(x); return x; }); }
   return { goal: g ? g.id : to ? goal : '', roads: roads.map(r => ({ ...r, steps: out.filter(t => t.road === r.id) })).filter(r => r.steps.length), list, at: new Map(list.map(u => [u.id, u])) };
 }
 

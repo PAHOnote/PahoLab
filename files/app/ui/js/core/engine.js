@@ -37,9 +37,10 @@ export const SUBJECTS = [
   },
   {
     id: 'uphys', name: '대학 물리', ink: 'violet', space: 'fun', courses: [
-      { id: 'gp', name: '일반물리학', units: [{ id: 'gp-mech', name: '역학' }, { id: 'gp-rot', name: '회전 운동' }, { id: 'gp-grav', name: '중력과 궤도' }, { id: 'gp-wave', name: '진동과 파동' }, { id: 'gp-em', name: '전자기학' }, { id: 'gp-therm', name: '열역학' }] },
+      { id: 'gp', name: '일반물리학', units: [{ id: 'gp-mech', name: '역학' }, { id: 'gp-rot', name: '회전 운동' }, { id: 'gp-grav', name: '중력과 궤도' }, { id: 'gp-wave', name: '진동과 파동' }, { id: 'gp-em', name: '전기와 자기' }, { id: 'gp-therm', name: '열역학' }] },
       { id: 'cm', name: '고전역학', units: [{ id: 'cm-osc', name: '감쇠 진동과 공명' }, { id: 'cm-lag', name: '라그랑주 역학' }] },
-      { id: 'mp', name: '현대물리', units: [{ id: 'mp-rel', name: '특수 상대론' }, { id: 'mp-qm', name: '양자역학 입문' }, { id: 'mp-stat', name: '통계역학 맛보기' }] },
+      { id: 'em', name: '전자기학', units: [{ id: 'em-pot', name: '전위와 경계 조건' }, { id: 'em-max', name: '맥스웰 방정식' }, { id: 'em-wave', name: '전자기파와 편광' }, { id: 'em-gauge', name: '퍼텐셜과 게이지' }] },
+      { id: 'mp', name: '현대물리', units: [{ id: 'mp-rel', name: '특수 상대론' }, { id: 'mp-qm', name: '양자역학 입문' }, { id: 'mp-hyd', name: '수소 원자와 오비탈' }, { id: 'mp-atom', name: '전자 배치와 주기율표' }, { id: 'mp-stat', name: '통계역학 맛보기' }] },
     ],
   },
   {
@@ -195,12 +196,13 @@ export const canShort = (g, L) => (Array.isArray(g.short) ? !L || g.short.includ
 
 /* ───────── 등록부 ───────── */
 export class Registry {
-  constructor() { this.gens = new Map(); this.sims = new Map(); this.pages = new Map(); this.notes = new Map(); this.units = new Map(); this.modules = []; this.current = null; for (const s of SUBJECTS) for (const c of s.courses) for (const u of c.units) this.units.set(u.id, { ...u, subject: s.id, course: c.id, courseName: c.name, indirect: !!c.indirect }); }
+  constructor() { this.gens = new Map(); this.sims = new Map(); this.pages = new Map(); this.notes = new Map(); this.units = new Map(); this.modules = []; this.today = []; this.logs = []; this.takes = new Map(); this.current = null; for (const s of SUBJECTS) for (const c of s.courses) for (const u of c.units) this.units.set(u.id, { ...u, subject: s.id, course: c.id, courseName: c.name, indirect: !!c.indirect }); }
   gen(g) {
     if (!g.id || !g.unit || !g.make) throw new Error(`생성기에 id, unit, make 가 필요합니다: ${g.id}`); const u = this.units.get(g.unit); if (!u) throw new Error(`없는 단원: ${g.unit}`);
     if (this.gens.has(g.id)) throw new Error(`생성기 id 중복: ${g.id}`); this.gens.set(g.id, { levels: [2], ...g, subject: u.subject, module: this.current });
   }
   sim(s) { if (!s.id || !s.mount) throw new Error(`시뮬레이터에 id, mount 가 필요합니다: ${s.id}`); if (this.sims.has(s.id)) throw new Error(`시뮬레이터 id 중복: ${s.id}`); this.sims.set(s.id, { ...s, module: this.current }); }
+  /** 새 화면: {id, name, mount, space, after: 메뉴에서 이 항목 바로 아래에, count: () => 메뉴에 붙일 수} */
   page(p) { this.pages.set(p.id, { ...p, module: this.current }); }
   /** 단원의 개념 노트: {unit, body, sims: [[id, p, 이름]]} */
   note(n) { if (!this.units.has(n.unit)) throw new Error(`없는 단원: ${n.unit}`); if (this.notes.has(n.unit)) throw new Error(`개념 노트 중복: ${n.unit}`); this.notes.set(n.unit, { ...n, module: this.current }); }

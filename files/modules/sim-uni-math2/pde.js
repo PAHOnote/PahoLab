@@ -63,7 +63,7 @@ export default function ({ sim, kit }) {
 
   /* ───────── 라플라스 ───────── */
   sim({
-    id: 'laplace', space: 'fun', group: G, title: '더 변하지 않는 온도', desc: '판에 뜨거운 곳과 차가운 곳을 칠하고 한참 지난 온도를 봐요. 무작위로 헤매는 사람들이 같은 답을 내는 것도 확인해요.', funUnits: ['de-pde', 'gp-em'],
+    id: 'laplace', space: 'fun', group: G, title: '더 변하지 않는 온도', desc: '판에 뜨거운 곳과 차가운 곳을 칠하고 한참 지난 온도를 봐요. 무작위로 헤매는 사람들이 같은 답을 내는 것도 확인해요.', funUnits: ['de-pde', 'em-pot'],
     mount(c) {
       const nx = 85, ny = 85, e0 = Array.isArray(c.p.edge) && c.p.edge.length === 4 ? c.p.edge : [100, 0, 0, 0], off = document.createElement('canvas'); off.width = nx; off.height = ny; const og = off.getContext('2d'); let P = null, pt = [42, 42], tool = 'probe', W = [], sum = 0, sq = 0, cnt = 0, send = 0, busy = 40, down = false, lastC = null;
       const Tl = c.select('마우스로 하는 일', [['probe', '온도 재기 (점 옮기기)'], ['hot', '뜨겁게 칠하기 (100℃)'], ['warm', '미지근하게 칠하기 (50℃)'], ['cold', '차갑게 칠하기 (0℃)'], ['era', '칠한 것 지우기']], 'probe', v => { tool = v; }), names = ['위쪽', '오른쪽', '아래쪽', '왼쪽'], Es = names.map((n, i) => c.slider(`${n} 가장자리`, -5, 100, 5, e0[i] === null ? -5 : clip(e0[i], 0, 100), () => { P.edges(edge()); wake(); }, v => (v < 0 ? '단열' : `${v}℃`))), Fl = c.toggle('열이 흐르는 방향 보기', false, () => D.draw()); c.buttons(['헤매는 사람 보내기', () => { sum = sq = cnt = 0; W = []; send = 1000; L.start(); }, 'pri'], ['칠한 것 모두 지우기', () => { P = new C.Plate(nx, ny, edge()); wake(); }], ['축전기 두 판', () => { P = new C.Plate(nx, ny, edge()); for (let i = 22; i <= 62; i++) { P.paint(i, 33, 100); P.paint(i, 52, 0); } wake(); }], ['뾰족한 침', () => { P = new C.Plate(nx, ny, edge()); for (let j = 0; j <= 42; j++) P.paint(42, j, 100); wake(); }]);
